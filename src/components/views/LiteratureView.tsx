@@ -1,7 +1,13 @@
 import { ArrowUpRight, PenLine } from 'lucide-react'
-import { papers } from '../../data/demo'
+import type { PaperItem } from '../../data/demo'
 
-export function LiteratureView() {
+type LiteratureViewProps = {
+  items: PaperItem[]
+  loading?: boolean
+  error?: string | null
+}
+
+export function LiteratureView({ items, loading, error }: LiteratureViewProps) {
   return (
     <div className="view view--literature">
       <header className="view-head">
@@ -10,10 +16,12 @@ export function LiteratureView() {
           <h1 className="view-title">文献</h1>
         </div>
         <div className="view-head__aside">
-          <span className="big-count">{String(papers.length).padStart(2, '0')}</span>
-          <span>最近入库</span>
+          <span className="big-count">{String(items.length).padStart(2, '0')}</span>
+          <span>{loading ? '读取中…' : '最近入库'}</span>
         </div>
       </header>
+
+      {error ? <p className="github-notice">Zotero 读取失败：{error}</p> : null}
 
       <section className="library" aria-label="Zotero 最近文献">
         <div className="library__head">
@@ -22,19 +30,23 @@ export function LiteratureView() {
           <span>标签</span>
           <span>状态</span>
         </div>
-        {papers.map((paper) => (
-          <article className="paper-row" key={paper.id}>
-            <span className="paper-row__year">{paper.year}</span>
-            <div className="paper-row__title-wrap">
-              <h2 className="paper-row__title">{paper.title}</h2>
-              <p className="paper-row__meta">
-                {paper.type} · {paper.meta}
-              </p>
-            </div>
-            <span className="tag">{paper.tag}</span>
-            <span className="read-state" data-status={paper.status}>{paper.status}</span>
-          </article>
-        ))}
+        {items.length ? (
+          items.map((paper) => (
+            <article className="paper-row" key={paper.id}>
+              <span className="paper-row__year">{paper.year}</span>
+              <div className="paper-row__title-wrap">
+                <h2 className="paper-row__title">{paper.title}</h2>
+                <p className="paper-row__meta">{paper.meta}</p>
+              </div>
+              <span className="tag">{paper.tag}</span>
+              <span className="read-state" data-status={paper.status}>
+                {paper.status}
+              </span>
+            </article>
+          ))
+        ) : (
+          <p className="library-empty">还没有文献。先在 Zotero 里添加条目，再同步过来。</p>
+        )}
       </section>
 
       <a className="manuscript-slot" href="#/manuscript">

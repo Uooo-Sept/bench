@@ -2,24 +2,17 @@ import { Search, Settings } from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import { project } from '../data/demo'
 import { topbarOptics } from '../glass'
-import type { SyncStatus } from '../hooks/useGitHubTasks'
+import type { ConnectionState } from '../lib/connection'
 import { useClock } from '../hooks/useClock'
 import { BrandMark } from './BrandMark'
 
 type TopBarProps = {
   onSearch: () => void
   onOpenSettings: () => void
-  syncStatus: SyncStatus
+  connection: ConnectionState
 }
 
-function dotTone(status: SyncStatus) {
-  if (status === 'synced') return 'ok'
-  if (status === 'error') return 'error'
-  if (status === 'demo') return 'demo'
-  return 'busy'
-}
-
-export function TopBar({ onSearch, onOpenSettings, syncStatus }: TopBarProps) {
+export function TopBar({ onSearch, onOpenSettings, connection }: TopBarProps) {
   const now = useClock()
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
   const shortcut = isMac ? '⌘K' : 'Ctrl K'
@@ -68,11 +61,11 @@ export function TopBar({ onSearch, onOpenSettings, syncStatus }: TopBarProps) {
             className="settings-trigger"
             type="button"
             onClick={onOpenSettings}
-            aria-label={syncStatus === 'demo' ? '连接 GitHub' : 'GitHub 连接设置'}
+            aria-label={connection.tone === 'demo' ? '连接数据源' : '数据源设置'}
           >
             <Settings size={16} strokeWidth={1.7} aria-hidden="true" />
-            {syncStatus !== 'demo' ? (
-              <span className="settings-trigger__dot" data-tone={dotTone(syncStatus)} aria-hidden="true" />
+            {connection.tone !== 'demo' ? (
+              <span className="settings-trigger__dot" data-tone={connection.tone} aria-hidden="true" />
             ) : null}
           </button>
         </div>

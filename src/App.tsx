@@ -20,7 +20,10 @@ import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useStoredState } from './hooks/useStoredState'
+import { useZoteroItems } from './hooks/useZoteroItems'
+import { describeConnection } from './lib/connection'
 import { verifyGitHub, type GitHubConfig } from './lib/github'
+import { verifyZotero, type ZoteroConfig } from './lib/zotero'
 import { viewMeta } from './navigation'
 
 function stamp() {
@@ -42,6 +45,10 @@ export default function App() {
     'bench.github.v1',
     null,
   )
+  const [zoteroConfig, setZoteroConfig] = useStoredState<ZoteroConfig | null>(
+    'bench.zotero.v1',
+    null,
+  )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const isMobile = useMediaQuery('(max-width: 760px)')
@@ -51,6 +58,8 @@ export default function App() {
     setTasks,
   )
   const activity = useGitHubActivity(githubConfig, view === 'github')
+  const zotero = useZoteroItems(zoteroConfig)
+  const connection = describeConnection(syncStatus, Boolean(githubConfig), zotero.status, Boolean(zoteroConfig))
 
   useEffect(() => {
     document.title = `BENCH — ${viewMeta[view].title}`
@@ -101,6 +110,18 @@ export default function App() {
     setGithubConfig(null)
   }, [setGithubConfig])
 
+  const connectZotero = useCallback(
+    async (next: ZoteroConfig) => {
+      await verifyZotero(next)
+      setZoteroConfig({ userId: next.userId.trim(), apiKey: next.apiKey.trim() })
+    },
+    [setZoteroConfig],
+  )
+
+  const disconnectZotero = useCallback(() => {
+    setZoteroConfig(null)
+  }, [setZoteroConfig])
+
   return (
     <GlassProvider
       quality={isMobile ? 'medium' : 'high'}
@@ -109,11 +130,11 @@ export default function App() {
     >
       <Scene />
       <div className="app">
-        <Rail view={view} syncStatus={syncStatus} />
+        <Rail view={view} connection={connection} />
         <TopBar
           onSearch={() => setPaletteOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
-          syncStatus={syncStatus}
+          connection={connection}
         />
         <main className="stage-wrap">
           <GlassSurface
@@ -130,7 +151,13 @@ export default function App() {
                 ) : null}
                 {view === 'experiments' ? <ExperimentsView /> : null}
                 {view === 'research' ? <ResearchView /> : null}
-                {view === 'literature' ? <LiteratureView /> : null}
+                {view === 'literature' ? (
+                  <LiteratureView
+                    items={zotero.items}
+                    loading={zotero.status === 'connecting'}
+                    error={zotero.error}
+                  />
+                ) : null}
                 {view === 'manuscript' ? <ManuscriptView /> : null}
                 {view === 'github' ? (
                   <GitHubView
@@ -157,11 +184,16 @@ export default function App() {
       <SettingsPanel
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
-        config={githubConfig}
-        syncStatus={syncStatus}
-        syncError={syncError}
-        onConnect={connectGitHub}
-        onDisconnect={disconnectGitHub}
+        githubConfig={githubConfig}
+        githubStatus={syncStatus}
+        githubError={syncError}
+        onConnectGitHub={connectGitHub}
+        onDisconnectGitHub={disconnectGitHub}
+        zoteroConfig={zoteroConfig}
+        zoteroStatus={zotero.status}
+        zoteroError={zotero.error}
+        onConnectZotero={connectZotero}
+        onDisconnectZotero={disconnectZotero}
       />
     </GlassProvider>
   )

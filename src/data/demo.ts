@@ -58,7 +58,7 @@ export type PaperItem = {
   title: string
   meta: string
   tag: string
-  status: '待读' | '在读' | '已读'
+  status: '待读' | '在读' | '已读' | '未标记'
 }
 
 export type GitHubItem = {
