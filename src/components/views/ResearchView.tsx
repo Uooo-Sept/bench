@@ -2,39 +2,15 @@ import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import type { StageItem } from '../../data/demo'
 import type { ProjectView, ResearchData } from '../../lib/research'
+import type { EvidenceItem } from '../../lib/overview'
 import { ResearchEditor } from '../ResearchEditor'
 
-const evidence = [
-  {
-    label: '实验',
-    title: 'F-2026-12-24 · 离线发酵数据',
-    meta: 'μmax 拟合中 · CSV 42.6 MB',
-    href: '#/experiments',
-  },
-  {
-    label: 'GitHub',
-    title: 'PR #18 · Add μmax fitting workflow',
-    meta: '等待审阅 · 1 条评论',
-    href: '#/github',
-  },
-  {
-    label: '文献',
-    title: '发酵过程生长速率拟合与参数估计',
-    meta: 'Zotero · 待读',
-    href: '#/literature',
-  },
-  {
-    label: '手稿',
-    title: '下一份论文 · 位置已预留',
-    meta: 'Word · 尚未开始',
-    href: '#/manuscript',
-  },
-]
 
 type ResearchViewProps = {
   project: ProjectView
   stages: StageItem[]
   research: ResearchData
+  evidence: EvidenceItem[]
   syncError?: string | null
   onSave: (next: ResearchData) => void
 }
@@ -43,6 +19,7 @@ export function ResearchView({
   project,
   stages,
   research,
+  evidence,
   syncError,
   onSave,
 }: ResearchViewProps) {

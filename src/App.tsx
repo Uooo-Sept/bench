@@ -40,6 +40,7 @@ import {
   type GeneratedWeeklyReport,
 } from './lib/ai'
 import { describeConnection } from './lib/connection'
+import { buildLatestFeed, buildResearchEvidence } from './lib/overview'
 import {
   describeGitHubError,
   verifyGitHub,
@@ -109,6 +110,23 @@ export default function App() {
   )
   const project = deriveProject(research)
   const connection = describeConnection(syncStatus, Boolean(githubConfig), zotero.status, Boolean(zoteroConfig))
+  const overviewInput = {
+    hasGitHub: Boolean(githubConfig),
+    githubLoading: activity.loading,
+    githubLive: activity.live,
+    githubError: activity.error,
+    githubItems: activity.items,
+    commits: activity.commits,
+    experiments: experimentRuns,
+    hasZotero: Boolean(zoteroConfig),
+    zoteroStatus: zotero.status,
+    papers: zotero.items,
+    hasAI: Boolean(aiConfig),
+    insights,
+    now: new Date(),
+  }
+  const feedItems = buildLatestFeed(overviewInput)
+  const researchEvidence = buildResearchEvidence(overviewInput)
 
   const todaysInsight = insights.daily?.date === dateKey(new Date()) ? insights.daily : null
   const brief = todaysInsight?.text ?? sampleAIBrief
@@ -305,6 +323,7 @@ export default function App() {
                     tasks={tasks}
                     project={project}
                     stages={research.stages}
+                    feedItems={feedItems}
                     onToggleTask={toggleTask}
                     onAddTask={addTask}
                     aiBrief={brief}
@@ -327,6 +346,7 @@ export default function App() {
                     project={project}
                     stages={research.stages}
                     research={research}
+                    evidence={researchEvidence}
                     syncError={researchSyncError}
                     onSave={(next) => setResearch(next)}
                   />

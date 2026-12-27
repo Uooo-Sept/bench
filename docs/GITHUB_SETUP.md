@@ -94,4 +94,3 @@ Issues / PR 所在的仓库不用新建。你已经有研究代码仓库的话�
 - AI：按 [AI_SETUP.md](AI_SETUP.md) 填 DeepSeek API key 或其他兼容 Endpoint；当前为手动生成。
 - 原始 CSV：按 [SYNCTHING_SETUP.md](SYNCTHING_SETUP.md) 在两台电脑间同步，不进 GitHub。
 - GitHub Pages：需要你的应用仓库和一次登录授权；本地仓库已准备好，等待推送。
-- 研究页证据列表中的 GitHub / 文献条目仍为示例，下一步接实时数据。
