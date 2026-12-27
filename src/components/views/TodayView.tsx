@@ -1,11 +1,7 @@
 import { Bell, Sparkles } from 'lucide-react'
-import {
-  feed,
-  project,
-  stages,
-  type TaskItem,
-} from '../../data/demo'
+import { feed, type StageItem, type TaskItem } from '../../data/demo'
 import { useClock } from '../../hooks/useClock'
+import type { ProjectView } from '../../lib/research'
 import { AIActionButton } from '../AIActionButton'
 import { LatestFeed } from '../LatestFeed'
 import { StageRail } from '../StageRail'
@@ -13,6 +9,8 @@ import { TaskList } from '../TaskList'
 
 type TodayViewProps = {
   tasks: TaskItem[]
+  project: ProjectView
+  stages: StageItem[]
   onToggleTask: (id: string) => void
   onAddTask: (title: string) => void
   aiBrief: string
@@ -25,6 +23,8 @@ type TodayViewProps = {
 
 export function TodayView({
   tasks,
+  project,
+  stages,
   onToggleTask,
   onAddTask,
   aiBrief,

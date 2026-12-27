@@ -5,7 +5,7 @@ import type {
   PaperItem,
   TaskItem,
 } from '../data/demo'
-import { project, stages } from '../data/demo'
+import { defaultResearch, deriveProject, type ResearchData } from './research'
 
 export type AIConfig = {
   endpoint: string
@@ -43,6 +43,7 @@ export type InsightStore = {
 export type InsightData = {
   tasks: TaskItem[]
   experiments?: ExperimentItem[] | null
+  research?: ResearchData | null
   github?: {
     repoName: string
     items: GitHubItem[]
@@ -120,12 +121,15 @@ export function weekInfo(date: Date) {
 
 function contextText(data: InsightData) {
   const now = data.now ?? new Date()
+  const research = data.research ?? defaultResearch
+  const project = deriveProject(research)
   const lines: string[] = []
   lines.push(`日期：${dateKey(now)}（${dateLabel(now)}）`)
   lines.push(`项目：${project.name}`)
+  lines.push(`当前模型：${project.model}`)
   lines.push(`当前阶段：${project.phaseNumber}/${project.phaseTotal} · ${project.phase}`)
   lines.push(`当前问题：${project.question}`)
-  lines.push(`阶段：${stages.map((stage) => `${stage.id}. ${stage.label}（${stage.state === 'done' ? '完成' : stage.state === 'current' ? '当前' : '未开始'}）`).join('；')}`)
+  lines.push(`阶段：${research.stages.map((stage) => `${stage.id}. ${stage.label}（${stage.state === 'done' ? '完成' : stage.state === 'current' ? '当前' : '未开始'}）`).join('；')}`)
 
   const realTasks = data.tasks.filter((task) => !task.sample)
   lines.push(realTasks.length ? `任务：\n${realTasks.map((task) => `- [${task.done ? '已完成' : '未完成'}] ${task.title}（标签 ${task.tag}，截止 ${task.due}）`).join('\n')}` : '任务：暂无真实任务。')

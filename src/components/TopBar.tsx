@@ -1,18 +1,19 @@
 import { Search, Settings } from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
-import { project } from '../data/demo'
+import type { ProjectView } from '../lib/research'
 import { topbarOptics } from '../glass'
 import type { ConnectionState } from '../lib/connection'
 import { useClock } from '../hooks/useClock'
 import { BrandMark } from './BrandMark'
 
 type TopBarProps = {
+  project: ProjectView
   onSearch: () => void
   onOpenSettings: () => void
   connection: ConnectionState
 }
 
-export function TopBar({ onSearch, onOpenSettings, connection }: TopBarProps) {
+export function TopBar({ project, onSearch, onOpenSettings, connection }: TopBarProps) {
   const now = useClock()
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
   const shortcut = isMac ? '⌘K' : 'Ctrl K'

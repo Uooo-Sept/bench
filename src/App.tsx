@@ -24,6 +24,7 @@ import {
 import { panelOptics } from './glass'
 import { useAIInsights } from './hooks/useAIInsights'
 import { useGitHubExperiments } from './hooks/useGitHubExperiments'
+import { useGitHubResearch } from './hooks/useGitHubResearch'
 import { useGitHubActivity } from './hooks/useGitHubActivity'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
@@ -44,6 +45,7 @@ import {
   verifyGitHub,
   type GitHubConfig,
 } from './lib/github'
+import { defaultResearch, deriveProject, type ResearchData } from './lib/research'
 import { verifyZotero, type ZoteroConfig } from './lib/zotero'
 import { viewMeta } from './navigation'
 
@@ -75,6 +77,10 @@ export default function App() {
     'bench.experiments.v1',
     demoExperiments,
   )
+  const [research, setResearch] = useStoredState<ResearchData>(
+    'bench.research.v1',
+    defaultResearch,
+  )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
@@ -96,6 +102,12 @@ export default function App() {
     experimentRuns,
     setExperimentRuns,
   )
+  const { error: researchSyncError } = useGitHubResearch(
+    githubConfig,
+    research,
+    setResearch,
+  )
+  const project = deriveProject(research)
   const connection = describeConnection(syncStatus, Boolean(githubConfig), zotero.status, Boolean(zoteroConfig))
 
   const todaysInsight = insights.daily?.date === dateKey(new Date()) ? insights.daily : null
@@ -202,6 +214,7 @@ export default function App() {
   const insightData = () => ({
     tasks,
     experiments: experimentRuns.filter((run) => !run.sample),
+    research,
     github:
       githubConfig && activity.live
         ? { repoName: activity.repoName, items: activity.items, commits: activity.commits }
@@ -272,6 +285,7 @@ export default function App() {
       <div className="app">
         <Rail view={view} connection={connection} />
         <TopBar
+          project={project}
           onSearch={() => setPaletteOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
           connection={connection}
@@ -289,6 +303,8 @@ export default function App() {
                 {view === 'today' ? (
                   <TodayView
                     tasks={tasks}
+                    project={project}
+                    stages={research.stages}
                     onToggleTask={toggleTask}
                     onAddTask={addTask}
                     aiBrief={brief}
@@ -306,7 +322,15 @@ export default function App() {
                     onSave={saveExperiment}
                   />
                 ) : null}
-                {view === 'research' ? <ResearchView /> : null}
+                {view === 'research' ? (
+                  <ResearchView
+                    project={project}
+                    stages={research.stages}
+                    research={research}
+                    syncError={researchSyncError}
+                    onSave={(next) => setResearch(next)}
+                  />
+                ) : null}
                 {view === 'literature' ? (
                   <LiteratureView
                     items={zotero.items}

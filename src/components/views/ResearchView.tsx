@@ -1,4 +1,8 @@
-import { project, stages } from '../../data/demo'
+import { useState } from 'react'
+import { Pencil } from 'lucide-react'
+import type { StageItem } from '../../data/demo'
+import type { ProjectView, ResearchData } from '../../lib/research'
+import { ResearchEditor } from '../ResearchEditor'
 
 const evidence = [
   {
@@ -27,7 +31,23 @@ const evidence = [
   },
 ]
 
-export function ResearchView() {
+type ResearchViewProps = {
+  project: ProjectView
+  stages: StageItem[]
+  research: ResearchData
+  syncError?: string | null
+  onSave: (next: ResearchData) => void
+}
+
+export function ResearchView({
+  project,
+  stages,
+  research,
+  syncError,
+  onSave,
+}: ResearchViewProps) {
+  const [editing, setEditing] = useState(false)
+
   return (
     <div className="view view--research">
       <header className="view-head">
@@ -41,8 +61,18 @@ export function ResearchView() {
             <span className="big-count__of"> / {String(project.phaseTotal).padStart(2, '0')}</span>
           </span>
           <span>阶段</span>
+          <button
+            className="text-button view-head__add"
+            type="button"
+            onClick={() => setEditing(true)}
+          >
+            <Pencil size={13} strokeWidth={1.7} aria-hidden="true" />
+            编辑进度
+          </button>
         </div>
       </header>
+
+      {syncError ? <p className="github-notice">研究进度同步失败：{syncError}</p> : null}
 
       <div className="research-layout">
         <section className="research-question">
@@ -51,7 +81,7 @@ export function ResearchView() {
           <dl className="research-meta">
             <div>
               <dt>模型</dt>
-              <dd>ecModel v0.4</dd>
+              <dd>{project.model}</dd>
             </div>
             <div>
               <dt>当前阶段</dt>
@@ -98,6 +128,14 @@ export function ResearchView() {
           ))}
         </div>
       </section>
+
+      {editing ? (
+        <ResearchEditor
+          initial={research}
+          onClose={() => setEditing(false)}
+          onSave={(next) => onSave(next)}
+        />
+      ) : null}
     </div>
   )
 }
