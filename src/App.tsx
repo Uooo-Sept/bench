@@ -15,12 +15,15 @@ import { TodayView } from './components/views/TodayView'
 import { WeeklyView } from './components/views/WeeklyView'
 import {
   aiBrief as sampleAIBrief,
+  experiments as demoExperiments,
   initialTasks,
   weeklyReport as sampleWeeklyReport,
+  type ExperimentItem,
   type TaskItem,
 } from './data/demo'
 import { panelOptics } from './glass'
 import { useAIInsights } from './hooks/useAIInsights'
+import { useGitHubExperiments } from './hooks/useGitHubExperiments'
 import { useGitHubActivity } from './hooks/useGitHubActivity'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
@@ -68,6 +71,10 @@ export default function App() {
     null,
   )
   const [aiConfig, setAIConfig] = useStoredState<AIConfig | null>('bench.ai.v1', null)
+  const [experimentRuns, setExperimentRuns] = useStoredState<ExperimentItem[]>(
+    'bench.experiments.v1',
+    demoExperiments,
+  )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
@@ -84,6 +91,11 @@ export default function App() {
   const activity = useGitHubActivity(githubConfig, Boolean(githubConfig))
   const zotero = useZoteroItems(zoteroConfig)
   const { insights, saveInsights } = useAIInsights(githubConfig)
+  const { error: experimentSyncError } = useGitHubExperiments(
+    githubConfig,
+    experimentRuns,
+    setExperimentRuns,
+  )
   const connection = describeConnection(syncStatus, Boolean(githubConfig), zotero.status, Boolean(zoteroConfig))
 
   const todaysInsight = insights.daily?.date === dateKey(new Date()) ? insights.daily : null
@@ -123,6 +135,18 @@ export default function App() {
       setTasks((current) => [...current, makeTask(title)])
     },
     [setTasks],
+  )
+
+  const saveExperiment = useCallback(
+    (next: ExperimentItem) => {
+      setExperimentRuns((current) => {
+        const exists = current.some((run) => run.id === next.id)
+        return exists
+          ? current.map((run) => (run.id === next.id ? next : run))
+          : [...current, next]
+      })
+    },
+    [setExperimentRuns],
   )
 
   const connectGitHub = useCallback(
@@ -177,6 +201,7 @@ export default function App() {
 
   const insightData = () => ({
     tasks,
+    experiments: experimentRuns.filter((run) => !run.sample),
     github:
       githubConfig && activity.live
         ? { repoName: activity.repoName, items: activity.items, commits: activity.commits }
@@ -274,7 +299,13 @@ export default function App() {
                     onAIBriefAction={generateBrief}
                   />
                 ) : null}
-                {view === 'experiments' ? <ExperimentsView /> : null}
+                {view === 'experiments' ? (
+                  <ExperimentsView
+                    experiments={experimentRuns}
+                    syncError={experimentSyncError}
+                    onSave={saveExperiment}
+                  />
+                ) : null}
                 {view === 'research' ? <ResearchView /> : null}
                 {view === 'literature' ? (
                   <LiteratureView

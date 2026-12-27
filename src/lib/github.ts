@@ -1,4 +1,4 @@
-import type { CommitItem, GitHubItem, TaskItem } from '../data/demo'
+import type { CommitItem, ExperimentItem, GitHubItem, TaskItem } from '../data/demo'
 
 export type GitHubConfig = {
   token: string
@@ -62,6 +62,12 @@ export type TasksFile = {
   version: number
   updatedAt: string
   tasks: TaskItem[]
+}
+
+export type ExperimentsFile = {
+  version: number
+  updatedAt: string
+  experiments: ExperimentItem[]
 }
 
 export type GitHubActivity = {
@@ -328,6 +334,53 @@ export function mergeTasks(remote: TaskItem[], local: TaskItem[]) {
     const remoteTime = current.updatedAt ? Date.parse(current.updatedAt) : 0
     const localTime = task.updatedAt ? Date.parse(task.updatedAt) : 0
     if (localTime > remoteTime) byId.set(task.id, task)
+  }
+  return Array.from(byId.values())
+}
+
+
+/** Reads the private experiment log. Returns null when the file has not been created yet. */
+export async function getExperimentsFile(config: GitHubConfig) {
+  const file = await getJsonFile<Partial<ExperimentsFile>>(config, 'experiments.json')
+  if (!file) return null
+  return {
+    sha: file.sha,
+    experiments: Array.isArray(file.data.experiments) ? file.data.experiments : [],
+    updatedAt:
+      typeof file.data.updatedAt === 'string' ? file.data.updatedAt : undefined,
+  }
+}
+
+export async function putExperimentsFile(
+  config: GitHubConfig,
+  experiments: ExperimentItem[],
+  sha: string | undefined,
+  message: string,
+) {
+  const payload: ExperimentsFile = {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    experiments,
+  }
+  return putJsonFile(config, 'experiments.json', payload, sha, message)
+}
+
+/** Merge remote experiment metadata by run id; the newer updatedAt wins. */
+export function mergeExperiments(remote: ExperimentItem[], local: ExperimentItem[]) {
+  const byId = new Map<string, ExperimentItem>()
+  for (const run of remote) {
+    if (run && typeof run.id === 'string') byId.set(run.id, run)
+  }
+  for (const run of local) {
+    if (!run || typeof run.id !== 'string') continue
+    const current = byId.get(run.id)
+    if (!current) {
+      byId.set(run.id, run)
+      continue
+    }
+    const remoteTime = current.updatedAt ? Date.parse(current.updatedAt) : 0
+    const localTime = run.updatedAt ? Date.parse(run.updatedAt) : 0
+    if (localTime > remoteTime) byId.set(run.id, run)
   }
   return Array.from(byId.values())
 }

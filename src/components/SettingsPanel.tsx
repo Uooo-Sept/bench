@@ -597,7 +597,7 @@ function AIForm({
 
         <div className="settings__permissions">
           <Sparkles size={14} strokeWidth={1.7} aria-hidden="true" />
-          <span>生成时会把任务、GitHub 动态与 Zotero 元数据发送到该端点，费用由服务商收取。</span>
+          <span>生成时会把任务、GitHub 动态、实验记录与 Zotero 元数据发送到该端点，费用由服务商收取。</span>
         </div>
 
         {error ? <p className="settings__error">{error}</p> : null}

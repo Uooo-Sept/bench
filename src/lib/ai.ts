@@ -1,5 +1,6 @@
 import type {
   CommitItem,
+  ExperimentItem,
   GitHubItem,
   PaperItem,
   TaskItem,
@@ -41,6 +42,7 @@ export type InsightStore = {
 
 export type InsightData = {
   tasks: TaskItem[]
+  experiments?: ExperimentItem[] | null
   github?: {
     repoName: string
     items: GitHubItem[]
@@ -127,6 +129,16 @@ function contextText(data: InsightData) {
 
   const realTasks = data.tasks.filter((task) => !task.sample)
   lines.push(realTasks.length ? `任务：\n${realTasks.map((task) => `- [${task.done ? '已完成' : '未完成'}] ${task.title}（标签 ${task.tag}，截止 ${task.due}）`).join('\n')}` : '任务：暂无真实任务。')
+
+  const realExperiments = (data.experiments ?? []).filter((run) => !run.sample)
+  if (realExperiments.length) {
+    lines.push(
+      `实验记录（只含元数据）：\n${realExperiments
+        .slice(0, 10)
+        .map((run) => `- ${run.id}（${run.date}）${run.status}；阶段 ${run.stage || '未填'}；模型 ${run.model || '未填'}；CSV ${run.file || '未关联'}`)
+        .join('\n')}`,
+    )
+  }
 
   if (data.github) {
     lines.push(

@@ -1,10 +1,11 @@
 # 连接 GitHub（不用学 Git 命令）
 
-BENCH 用 GitHub 做三件事：
+BENCH 用 GitHub 做四件事：
 
-1. 把任务写进一个**私有数据仓库**的 `tasks.json`。
-2. 从**代码仓库**读取 Issues、Pull requests、最近提交。
-3. 给 GitHub Pages 提供同一份应用壳。
+1. 把任务和实验记录写进一个**私有数据仓库**的 `tasks.json`、`experiments.json`。
+2. 把 AI 生成结果写入同一个仓库的 `insights.json`。
+3. 从**代码仓库**读取 Issues、Pull requests、最近提交。
+4. 给 GitHub Pages 提供同一份应用壳。
 
 你只在网页里点授权、粘贴一次 token；不需要输入任何 Git 命令。
 
@@ -57,7 +58,9 @@ Issues / PR 所在的仓库不用新建。你已经有研究代码仓库的话�
 - 页面上的**示例任务**只做演示，不会写入数据仓库。
 - 数据仓库里已经有 `tasks.json`：会把它和你在本机新增的真实任务按任务 ID、修改时间合并。
 - 数据仓库还没有 `tasks.json`：只有出现真实任务时才创建，不会创建空文件。
-- 配置并生成 AI 摘要/周报后，会在同一仓库写入 `insights.json`；使用的同一个 Contents 读写权限。
+- 配置并生成 AI 摘要/周报后，会在同一仓库写入 `insights.json`。
+- 新增实验记录后会在同一仓库写入 `experiments.json`；示例实验不会写入。CSV 本体不进入仓库，由 Syncthing 单独同步。
+- 以上文件使用同一个 Contents 读写权限。
 
 连接后左下角状态会显示 `GitHub · 任务已同步`。之后勾选/新增真实任务会自动写回 `tasks.json`。
 
@@ -69,7 +72,8 @@ Issues / PR 所在的仓库不用新建。你已经有研究代码仓库的话�
 
 - 点齿轮，填同一个 `bench-data` 和数据仓库 token。
 - 首次连接已有数据的仓库会把仓库任务与你本机新增的真实任务按任务 ID、修改时间合并；示例任务不写入。
-- 打开、刷新或切回页面时会从仓库拉取最新 `tasks.json`。
+- 打开、刷新或切回页面时会从仓库拉取最新 `tasks.json` 与 `experiments.json`。
+- Zotero 与 AI 分别在连接面板的独立标签设置，见 [ZOTERO_SETUP.md](ZOTERO_SETUP.md) 和 [AI_SETUP.md](AI_SETUP.md)。
 
 ## 6. 部署到 GitHub Pages
 
@@ -82,9 +86,10 @@ Issues / PR 所在的仓库不用新建。你已经有研究代码仓库的话�
 
 需要我把本地仓库推送并开启 Pages 的话，下一步用 GitHub 浏览器登录授权即可，不需要把密码或 token 发到对话里。
 
-## 7. 还没有做的部分
+## 7. 后续还需要你处理的部分
 
-- Zotero 读取（需要只读 Zotero API key）。
-- AI 摘要/周报（需要选 DeepSeek API 或本地模型）。
-- 实验 CSV 的 Syncthing 同步（原始大文件不进 Git）。
-- 实验、文献、周报写入 GitHub（目前只有任务已写入仓库）。
+- Zotero：按 [ZOTERO_SETUP.md](ZOTERO_SETUP.md) 填只读 API key。
+- AI：按 [AI_SETUP.md](AI_SETUP.md) 填 DeepSeek API key 或其他兼容 Endpoint；当前为手动生成。
+- 原始 CSV：按 [SYNCTHING_SETUP.md](SYNCTHING_SETUP.md) 在两台电脑间同步，不进 GitHub。
+- GitHub Pages：需要你的应用仓库和一次登录授权；本地仓库已准备好，等待推送。
+- 研究进度编辑与 `research.json` 同步仍待实现；目前是演示阶段。

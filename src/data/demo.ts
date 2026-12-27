@@ -49,6 +49,10 @@ export type ExperimentItem = {
   source: string
   stage: string
   commit: string
+  /** ISO timestamp used when merging edits from two computers. */
+  updatedAt?: string
+  /** Demo runs are never written to a real data repository. */
+  sample?: boolean
 }
 
 export type PaperItem = {
@@ -156,6 +160,7 @@ export const experiments: ExperimentItem[] = [
     source: '干实验电脑',
     stage: '拟合',
     commit: 'c7f3a2e',
+    sample: true,
   },
   {
     id: 'F-2026-12-18',
@@ -167,6 +172,7 @@ export const experiments: ExperimentItem[] = [
     source: '干实验电脑',
     stage: '拟合',
     commit: '9a61dd0',
+    sample: true,
   },
   {
     id: 'F-2026-12-11',
@@ -178,6 +184,7 @@ export const experiments: ExperimentItem[] = [
     source: '干实验电脑',
     stage: '整理',
     commit: '43b81f2',
+    sample: true,
   },
 ]
 
