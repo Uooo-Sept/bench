@@ -20,6 +20,8 @@
 
 ![BENCH mobile](docs/preview-mobile.png)
 
+其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png)
+
 ## 当前边界
 
 这一版是**可运行的前端原型**，不是完成品。以下内容尚未接入真实数据：
@@ -103,5 +105,7 @@ docs/               预览截图
 - 壁纸：Ernst Haeckel, *Discomedusae*, Kunstformen der Natur (1904)，公有领域；[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Haeckel_Discomedusae_8.jpg)
 - 字体：Montserrat（SIL OFL）、JetBrains Mono（SIL OFL），通过 Fontsource 打包。
 - 其他代码为本项目新写。
+
+完整第三方许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 和 [`public/licenses/`](public/licenses/)。
 
 > 所有实验、指标、文献标题、commit 与账号数据均为演示内容，正式使用前替换。
