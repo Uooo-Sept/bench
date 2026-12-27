@@ -1,5 +1,7 @@
 # 连接 GitHub（不用学 Git 命令）
 
+> 本工作台当前实例已建好：公开应用仓库 <https://github.com/Uooo-Sept/bench>，私有数据仓库 <https://github.com/Uooo-Sept/bench-data>，在线地址 <https://uooo-sept.github.io/bench/>。下面的步骤保留给重建或第二台机器参考。
+
 BENCH 用 GitHub 做这些事：
 
 1. 把任务和实验记录写进一个**私有数据仓库**的 `tasks.json`、`experiments.json`。
@@ -86,11 +88,11 @@ Issues / PR 所在的仓库不用新建。你已经有研究代码仓库的话�
 3. 推送后，`.github/workflows/pages.yml` 会自动构建并部署。
 4. 页面地址形如 `https://<用户名>.github.io/bench/`。把这个地址打开一次，手机就可以加入主屏幕使用。
 
-需要我把本地仓库推送并开启 Pages 的话，下一步用 GitHub 浏览器登录授权即可，不需要把密码或 token 发到对话里。
+本实例已经通过 SSH 推送并开启 Pages；修改代码后会由 `.github/workflows/pages.yml` 自动重新部署。
 
 ## 7. 后续还需要你处理的部分
 
 - Zotero：按 [ZOTERO_SETUP.md](ZOTERO_SETUP.md) 填只读 API key。
 - AI：按 [AI_SETUP.md](AI_SETUP.md) 填 DeepSeek API key 或其他兼容 Endpoint；当前为手动生成。
 - 原始 CSV：按 [SYNCTHING_SETUP.md](SYNCTHING_SETUP.md) 在两台电脑间同步，不进 GitHub。
-- GitHub Pages：需要你的应用仓库和一次登录授权；本地仓库已准备好，等待推送。
+- GitHub Pages：当前实例已部署到 <https://uooo-sept.github.io/bench/>。
