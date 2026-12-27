@@ -17,7 +17,7 @@
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
 - **交互**：任务勾选 / 新增、实验记录新增 / 编辑、研究进度编辑、GitHub 同步、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；连接面板可在 GitHub / Zotero / AI 间切换。
 - **移动端**：PWA manifest、图标、Service Worker 壳；手机可先按网页方式使用。
-- **部署**：`vite build` 已通过；生产构建已在 `/bench/` 子路径下验证，manifest 与 Service Worker 正常；`.github/workflows/pages.yml` 可部署到 GitHub Pages。
+- **部署**：`vite build` 已通过；生产构建已在 `/bench/` 子路径下验证，manifest 与 Service Worker 正常；离线重载可打开缓存壳；`.github/workflows/pages.yml` 可部署到 GitHub Pages。
 
 ![BENCH mobile](docs/preview-mobile.png)
 
@@ -34,6 +34,8 @@
 - 原始 CSV：不进入 GitHub。实验簿支持记录 CSV 文件名 / 大小，并可选择本机文件；CSV 本体仍由 Syncthing 在两台电脑间同步，需按指南配置。μmax 曲线仍为示例数据。
 - 双机同步：**真实任务**、**实验记录元数据**与**研究进度**已可通过私有 GitHub 仓库同步；示例任务与示例实验只留在本机。打开/刷新/切回页面会拉取仓库数据；任务与实验按 ID 合并，研究进度按更新时间取较新的一版。AI 结果写入 `insights.json` 并同步；Zotero 文献跟随 Zotero 账号；CSV 本体由 Syncthing 同步，需按指南配置。
 - 最新动态与研究证据：没有任何真实数据源时显示示例；连接后显示真实最新条目，缺失的来源以占位条目代替，不再混入演示数据。
+- 真实 GitHub Pages 尚未上线：当前环境没有 GitHub 授权和远程仓库；仅完成本地构建、`/bench/` 子路径与离线壳验证。
+- 真实 GitHub / Zotero / AI 账号尚未验证；现有接口测试使用模拟响应。
 - 发酵罐在线监测 / 数字孪生：仅出现在研究阶段里，尚未进入界面功能。
 - 左下角状态会聚合显示：`本地原型 · DEMO` → `GitHub · 任务已同步` / `Zotero · 文献已同步` / `数据源 · 已连接` / 失败状态。
 
