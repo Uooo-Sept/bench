@@ -331,3 +331,46 @@ export function mergeTasks(remote: TaskItem[], local: TaskItem[]) {
   }
   return Array.from(byId.values())
 }
+
+/** Generic JSON file helpers used for AI reports and other small data files. */
+export async function getJsonFile<T>(config: GitHubConfig, path: string) {
+  try {
+    const file = await githubFetch<RepoContent>(
+      config,
+      `${repoPath(config.dataRepo)}/contents/${path}`,
+    )
+    if (file.type !== 'file' || file.encoding !== 'base64') {
+      throw new Error(`${path} 不是可读取的文本文件`)
+    }
+    return {
+      data: JSON.parse(decodeBase64(file.content)) as T,
+      sha: file.sha,
+    }
+  } catch (error) {
+    if (error instanceof GitHubError && error.status === 404) return null
+    throw error
+  }
+}
+
+export async function putJsonFile<T>(
+  config: GitHubConfig,
+  path: string,
+  data: T,
+  sha: string | undefined,
+  message: string,
+) {
+  const response = await githubFetch<{ content: { sha: string } }>(
+    config,
+    `${repoPath(config.dataRepo)}/contents/${path}`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message,
+        content: encodeBase64(JSON.stringify(data, null, 2)),
+        ...(sha ? { sha } : {}),
+      }),
+    },
+  )
+  return response.content.sha
+}

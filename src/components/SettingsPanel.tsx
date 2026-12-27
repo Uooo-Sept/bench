@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ExternalLink, Github, KeyRound, LibraryBig, Lock, X } from 'lucide-react'
+import { ExternalLink, Github, KeyRound, LibraryBig, Lock, Sparkles, X } from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import type { SyncStatus } from '../hooks/useGitHubTasks'
 import type { ZoteroStatus } from '../hooks/useZoteroItems'
 import { overlayOptics } from '../glass'
 import { describeGitHubError, type GitHubConfig } from '../lib/github'
 import { describeZoteroError, type ZoteroConfig } from '../lib/zotero'
+import {
+  DEFAULT_AI_ENDPOINT,
+  DEFAULT_AI_MODEL,
+  describeAIError,
+  type AIConfig,
+} from '../lib/ai'
 
 type SettingsPanelProps = {
   open: boolean
@@ -21,9 +27,14 @@ type SettingsPanelProps = {
   zoteroError: string | null
   onConnectZotero: (config: ZoteroConfig) => Promise<void>
   onDisconnectZotero: () => void
+  aiConfig: AIConfig | null
+  onSaveAI: (config: AIConfig) => Promise<void>
+  onClearAI: () => void
+  activeTab: SettingsTab
+  onTabChange: (tab: SettingsTab) => void
 }
 
-type TabKey = 'github' | 'zotero'
+export type SettingsTab = 'github' | 'zotero' | 'ai'
 type Tone = 'ok' | 'error' | 'demo' | 'busy'
 
 const githubStatusText: Record<SyncStatus, string> = {
@@ -39,6 +50,11 @@ const zoteroStatusText: Record<ZoteroStatus, string> = {
   connecting: '正在读取文献…',
   synced: '已连接 · 文献已读取',
   error: '已连接 · 读取失败',
+}
+
+const aiStatusText = {
+  demo: '未配置 · 使用演示文本',
+  saved: '已配置 · 用于今日摘要与周报',
 }
 
 function toneOf(status: SyncStatus | ZoteroStatus): Tone {
@@ -61,8 +77,12 @@ export function SettingsPanel(props: SettingsPanelProps) {
     zoteroError,
     onConnectZotero,
     onDisconnectZotero,
+    aiConfig,
+    onSaveAI,
+    onClearAI,
+    activeTab,
+    onTabChange,
   } = props
-  const [tab, setTab] = useState<TabKey>(() => (githubConfig || !zoteroConfig ? 'github' : 'zotero'))
 
   useEffect(() => {
     if (!open) return
@@ -81,7 +101,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         ?.focus()
     }, 60)
     return () => window.clearTimeout(timer)
-  }, [open, tab])
+  }, [open, activeTab])
 
   if (!open) return null
 
@@ -92,6 +112,11 @@ export function SettingsPanel(props: SettingsPanelProps) {
 
   const connectZotero = async (config: ZoteroConfig) => {
     await onConnectZotero(config)
+    onClose()
+  }
+
+  const saveAI = async (config: AIConfig) => {
+    await onSaveAI(config)
     onClose()
   }
 
@@ -117,7 +142,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         <div className="settings">
           <header className="settings__head">
             <div>
-              <p className="eyebrow">DATA SOURCES</p>
+              <p className="eyebrow">DATA SOURCES / AI</p>
               <h2 id="settings-title">连接</h2>
             </div>
             <button className="settings__close" type="button" onClick={onClose} aria-label="关闭设置">
@@ -125,15 +150,15 @@ export function SettingsPanel(props: SettingsPanelProps) {
             </button>
           </header>
 
-          <div className="settings__tabs" role="tablist" aria-label="数据源">
+          <div className="settings__tabs" role="tablist" aria-label="数据源与 AI">
             <button
               id="settings-tab-github"
               type="button"
               role="tab"
-              aria-selected={tab === 'github'}
+              aria-selected={activeTab === 'github'}
               aria-controls="settings-github"
-              className={`settings__tab${tab === 'github' ? ' is-active' : ''}`}
-              onClick={() => setTab('github')}
+              className={`settings__tab${activeTab === 'github' ? ' is-active' : ''}`}
+              onClick={() => onTabChange('github')}
             >
               <Github size={15} strokeWidth={1.7} aria-hidden="true" />
               GitHub
@@ -147,10 +172,10 @@ export function SettingsPanel(props: SettingsPanelProps) {
               id="settings-tab-zotero"
               type="button"
               role="tab"
-              aria-selected={tab === 'zotero'}
+              aria-selected={activeTab === 'zotero'}
               aria-controls="settings-zotero"
-              className={`settings__tab${tab === 'zotero' ? ' is-active' : ''}`}
-              onClick={() => setTab('zotero')}
+              className={`settings__tab${activeTab === 'zotero' ? ' is-active' : ''}`}
+              onClick={() => onTabChange('zotero')}
             >
               <LibraryBig size={15} strokeWidth={1.7} aria-hidden="true" />
               Zotero
@@ -160,9 +185,26 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 ) : null}
               </span>
             </button>
+            <button
+              id="settings-tab-ai"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'ai'}
+              aria-controls="settings-ai"
+              className={`settings__tab${activeTab === 'ai' ? ' is-active' : ''}`}
+              onClick={() => onTabChange('ai')}
+            >
+              <Sparkles size={15} strokeWidth={1.7} aria-hidden="true" />
+              AI
+              <span>
+                {aiConfig ? (
+                  <span className="status-dot" data-tone="ok" aria-hidden="true" />
+                ) : null}
+              </span>
+            </button>
           </div>
 
-          {tab === 'github' ? (
+          {activeTab === 'github' ? (
             <GitHubForm
               role="tabpanel"
               id="settings-github"
@@ -176,7 +218,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 onClose()
               }}
             />
-          ) : (
+          ) : activeTab === 'zotero' ? (
             <ZoteroForm
               role="tabpanel"
               id="settings-zotero"
@@ -187,6 +229,18 @@ export function SettingsPanel(props: SettingsPanelProps) {
               onConnect={connectZotero}
               onDisconnect={() => {
                 onDisconnectZotero()
+                onClose()
+              }}
+            />
+          ) : (
+            <AIForm
+              role="tabpanel"
+              id="settings-ai"
+              aria-labelledby="settings-tab-ai"
+              config={aiConfig}
+              onSave={saveAI}
+              onClear={() => {
+                onClearAI()
                 onClose()
               }}
             />
@@ -447,6 +501,132 @@ function ZoteroForm({
           rel="noreferrer"
         >
           打开 Zotero API 设置
+          <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
+        </a>
+        <span>
+          <Lock size={12} strokeWidth={1.7} aria-hidden="true" />
+          API Key 仅存于此浏览器
+        </span>
+      </footer>
+    </section>
+  )
+}
+
+type AIFormProps = {
+  role: 'tabpanel'
+  id: string
+  'aria-labelledby': string
+  config: AIConfig | null
+  onSave: (config: AIConfig) => Promise<void>
+  onClear: () => void
+}
+
+function AIForm({
+  role,
+  id,
+  'aria-labelledby': ariaLabelledBy,
+  config,
+  onSave,
+  onClear,
+}: AIFormProps) {
+  const [endpoint, setEndpoint] = useState(config?.endpoint ?? DEFAULT_AI_ENDPOINT)
+  const [model, setModel] = useState(config?.model ?? DEFAULT_AI_MODEL)
+  const [apiKey, setApiKey] = useState(config?.apiKey ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const next = { endpoint: endpoint.trim(), model: model.trim(), apiKey: apiKey.trim() }
+      new URL(next.endpoint)
+      await onSave(next)
+    } catch (err) {
+      setError(describeAIError(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="settings__body" role={role} id={id} aria-labelledby={ariaLabelledBy}>
+      <p className="settings__lede">
+        生成今日摘要和周报。默认走 DeepSeek 的 OpenAI 兼容接口，也可以换成其他兼容端点。
+      </p>
+
+      <form className="settings__form" onSubmit={submit}>
+        <label className="settings__field">
+          <span className="settings__label">API Endpoint</span>
+          <input
+            value={endpoint}
+            onChange={(event) => setEndpoint(event.target.value)}
+            placeholder="https://api.deepseek.com/chat/completions"
+            autoComplete="off"
+            spellCheck={false}
+            required
+          />
+        </label>
+
+        <label className="settings__field">
+          <span className="settings__label">Model</span>
+          <input
+            value={model}
+            onChange={(event) => setModel(event.target.value)}
+            placeholder="deepseek-chat"
+            autoComplete="off"
+            spellCheck={false}
+            required
+          />
+        </label>
+
+        <label className="settings__field">
+          <span className="settings__label">
+            API Key <span>本地模型可留空</span>
+          </span>
+          <input
+            type="password"
+            value={apiKey}
+            onChange={(event) => setApiKey(event.target.value)}
+            placeholder="sk-…"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </label>
+
+        <div className="settings__permissions">
+          <Sparkles size={14} strokeWidth={1.7} aria-hidden="true" />
+          <span>生成时会把任务、GitHub 动态与 Zotero 元数据发送到该端点，费用由服务商收取。</span>
+        </div>
+
+        {error ? <p className="settings__error">{error}</p> : null}
+
+        <div className="settings__actions">
+          <button className="settings__primary" type="submit" disabled={busy}>
+            <span className="status-dot status-dot--button" data-tone={config ? 'ok' : 'demo'} />
+            {busy ? '保存中…' : config ? '更新 AI 设置' : '保存 AI 设置'}
+          </button>
+          {config ? (
+            <button className="settings__secondary" type="button" onClick={onClear}>
+              清除
+            </button>
+          ) : null}
+          <span className="settings__status">
+            <span className="status-dot" data-tone={config ? 'ok' : 'demo'} />
+            {aiStatusText[config ? 'saved' : 'demo']}
+          </span>
+        </div>
+      </form>
+
+      <footer className="settings__foot">
+        <a
+          className="settings__token-link"
+          href="https://platform.deepseek.com/api_keys"
+          target="_blank"
+          rel="noreferrer"
+        >
+          获取 DeepSeek API Key
           <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
         </a>
         <span>

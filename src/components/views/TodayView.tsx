@@ -1,12 +1,12 @@
 import { Bell, Sparkles } from 'lucide-react'
 import {
-  aiBrief,
   feed,
   project,
   stages,
   type TaskItem,
 } from '../../data/demo'
 import { useClock } from '../../hooks/useClock'
+import { AIActionButton } from '../AIActionButton'
 import { LatestFeed } from '../LatestFeed'
 import { StageRail } from '../StageRail'
 import { TaskList } from '../TaskList'
@@ -15,9 +15,25 @@ type TodayViewProps = {
   tasks: TaskItem[]
   onToggleTask: (id: string) => void
   onAddTask: (title: string) => void
+  aiBrief: string
+  aiBriefIsSample: boolean
+  aiConfigured: boolean
+  aiBusy: boolean
+  aiError: string | null
+  onAIBriefAction: () => void
 }
 
-export function TodayView({ tasks, onToggleTask, onAddTask }: TodayViewProps) {
+export function TodayView({
+  tasks,
+  onToggleTask,
+  onAddTask,
+  aiBrief,
+  aiBriefIsSample,
+  aiConfigured,
+  aiBusy,
+  aiError,
+  onAIBriefAction,
+}: TodayViewProps) {
   const now = useClock()
   const enDate = new Intl.DateTimeFormat('en-GB', {
     weekday: 'short',
@@ -55,9 +71,18 @@ export function TodayView({ tasks, onToggleTask, onAddTask }: TodayViewProps) {
         <span className="daily-brief__label">
           <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
           AI 摘要
+          {aiBriefIsSample ? <span className="ai-sample">示例</span> : null}
         </span>
         <p>{aiBrief}</p>
+        <AIActionButton
+          configured={aiConfigured}
+          busy={aiBusy}
+          label={aiBriefIsSample ? '生成' : '重新生成'}
+          busyLabel="生成中…"
+          onClick={onAIBriefAction}
+        />
       </div>
+      {aiError ? <p className="ai-error">{aiError}</p> : null}
 
       {reminder ? (
         <div className="reminder-line">

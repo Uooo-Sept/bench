@@ -4,7 +4,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { MobileNav } from './components/MobileNav'
 import { Rail } from './components/Rail'
 import { Scene } from './components/Scene'
-import { SettingsPanel } from './components/SettingsPanel'
+import { SettingsPanel, type SettingsTab } from './components/SettingsPanel'
 import { TopBar } from './components/TopBar'
 import { ExperimentsView } from './components/views/ExperimentsView'
 import { GitHubView } from './components/views/GitHubView'
@@ -13,16 +13,34 @@ import { ManuscriptView } from './components/views/ManuscriptView'
 import { ResearchView } from './components/views/ResearchView'
 import { TodayView } from './components/views/TodayView'
 import { WeeklyView } from './components/views/WeeklyView'
-import { initialTasks, type TaskItem, type ViewKey } from './data/demo'
+import {
+  aiBrief as sampleAIBrief,
+  initialTasks,
+  weeklyReport as sampleWeeklyReport,
+  type TaskItem,
+} from './data/demo'
 import { panelOptics } from './glass'
+import { useAIInsights } from './hooks/useAIInsights'
 import { useGitHubActivity } from './hooks/useGitHubActivity'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useStoredState } from './hooks/useStoredState'
 import { useZoteroItems } from './hooks/useZoteroItems'
+import {
+  dateKey,
+  describeAIError,
+  generateDailyInsight,
+  generateWeeklyReport,
+  type AIConfig,
+  type GeneratedWeeklyReport,
+} from './lib/ai'
 import { describeConnection } from './lib/connection'
-import { verifyGitHub, type GitHubConfig } from './lib/github'
+import {
+  describeGitHubError,
+  verifyGitHub,
+  type GitHubConfig,
+} from './lib/github'
 import { verifyZotero, type ZoteroConfig } from './lib/zotero'
 import { viewMeta } from './navigation'
 
@@ -49,17 +67,30 @@ export default function App() {
     'bench.zotero.v1',
     null,
   )
+  const [aiConfig, setAIConfig] = useStoredState<AIConfig | null>('bench.ai.v1', null)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
+    githubConfig ? 'github' : zoteroConfig ? 'zotero' : aiConfig ? 'ai' : 'github',
+  )
+  const [aiBusy, setAIBusy] = useState<'brief' | 'weekly' | null>(null)
+  const [aiErrors, setAIErrors] = useState<{ brief?: string; weekly?: string }>({})
   const isMobile = useMediaQuery('(max-width: 760px)')
   const { status: syncStatus, error: syncError } = useGitHubTasks(
     githubConfig,
     tasks,
     setTasks,
   )
-  const activity = useGitHubActivity(githubConfig, view === 'github')
+  const activity = useGitHubActivity(githubConfig, Boolean(githubConfig))
   const zotero = useZoteroItems(zoteroConfig)
+  const { insights, saveInsights } = useAIInsights(githubConfig)
   const connection = describeConnection(syncStatus, Boolean(githubConfig), zotero.status, Boolean(zoteroConfig))
+
+  const todaysInsight = insights.daily?.date === dateKey(new Date()) ? insights.daily : null
+  const brief = todaysInsight?.text ?? sampleAIBrief
+  const briefIsSample = !todaysInsight
+  const weekly = insights.weekly ?? (sampleWeeklyReport as GeneratedWeeklyReport)
+  const weeklyIsSample = !insights.weekly
 
   useEffect(() => {
     document.title = `BENCH — ${viewMeta[view].title}`
@@ -122,6 +153,90 @@ export default function App() {
     setZoteroConfig(null)
   }, [setZoteroConfig])
 
+  const saveAI = useCallback(
+    async (next: AIConfig) => {
+      setAIConfig({
+        endpoint: next.endpoint.trim(),
+        model: next.model.trim(),
+        apiKey: next.apiKey.trim(),
+      })
+      setAIErrors({})
+    },
+    [setAIConfig],
+  )
+
+  const clearAI = useCallback(() => {
+    setAIConfig(null)
+    setAIErrors({})
+  }, [setAIConfig])
+
+  const openAISettings = useCallback(() => {
+    setSettingsTab('ai')
+    setSettingsOpen(true)
+  }, [])
+
+  const insightData = () => ({
+    tasks,
+    github:
+      githubConfig && activity.live
+        ? { repoName: activity.repoName, items: activity.items, commits: activity.commits }
+        : null,
+    zotero: zoteroConfig && zotero.status === 'synced' ? zotero.items : null,
+    now: new Date(),
+  })
+
+  const generateBrief = async () => {
+    if (!aiConfig) {
+      openAISettings()
+      return
+    }
+    setAIBusy('brief')
+    setAIErrors((current) => ({ ...current, brief: undefined }))
+    let daily
+    try {
+      daily = await generateDailyInsight(aiConfig, insightData())
+    } catch (err) {
+      setAIErrors((current) => ({ ...current, brief: describeAIError(err) }))
+      setAIBusy(null)
+      return
+    }
+    try {
+      await saveInsights({ ...insights, daily })
+    } catch (err) {
+      setAIErrors((current) => ({
+        ...current,
+        brief: `已生成，但同步到 GitHub 失败：${describeGitHubError(err)}`,
+      }))
+    }
+    setAIBusy(null)
+  }
+
+  const generateWeekly = async () => {
+    if (!aiConfig) {
+      openAISettings()
+      return
+    }
+    setAIBusy('weekly')
+    setAIErrors((current) => ({ ...current, weekly: undefined }))
+    let report
+    try {
+      report = await generateWeeklyReport(aiConfig, insightData())
+    } catch (err) {
+      setAIErrors((current) => ({ ...current, weekly: describeAIError(err) }))
+      setAIBusy(null)
+      return
+    }
+    try {
+      await saveInsights({ ...insights, weekly: report })
+    } catch (err) {
+      setAIErrors((current) => ({
+        ...current,
+        weekly: `已生成，但同步到 GitHub 失败：${describeGitHubError(err)}`,
+      }))
+    }
+    setAIBusy(null)
+  }
+
   return (
     <GlassProvider
       quality={isMobile ? 'medium' : 'high'}
@@ -147,7 +262,17 @@ export default function App() {
             <div className="stage">
               <div className="view-swap" key={view}>
                 {view === 'today' ? (
-                  <TodayView tasks={tasks} onToggleTask={toggleTask} onAddTask={addTask} />
+                  <TodayView
+                    tasks={tasks}
+                    onToggleTask={toggleTask}
+                    onAddTask={addTask}
+                    aiBrief={brief}
+                    aiBriefIsSample={briefIsSample}
+                    aiConfigured={Boolean(aiConfig)}
+                    aiBusy={aiBusy === 'brief'}
+                    aiError={aiErrors.brief ?? null}
+                    onAIBriefAction={generateBrief}
+                  />
                 ) : null}
                 {view === 'experiments' ? <ExperimentsView /> : null}
                 {view === 'research' ? <ResearchView /> : null}
@@ -169,7 +294,16 @@ export default function App() {
                     error={activity.error}
                   />
                 ) : null}
-                {view === 'weekly' ? <WeeklyView /> : null}
+                {view === 'weekly' ? (
+                  <WeeklyView
+                    report={weekly}
+                    isSample={weeklyIsSample}
+                    aiConfigured={Boolean(aiConfig)}
+                    aiBusy={aiBusy === 'weekly'}
+                    aiError={aiErrors.weekly ?? null}
+                    onAIWeeklyAction={generateWeekly}
+                  />
+                ) : null}
               </div>
             </div>
           </GlassSurface>
@@ -194,6 +328,11 @@ export default function App() {
         zoteroError={zotero.error}
         onConnectZotero={connectZotero}
         onDisconnectZotero={disconnectZotero}
+        aiConfig={aiConfig}
+        onSaveAI={saveAI}
+        onClearAI={clearAI}
+        activeTab={settingsTab}
+        onTabChange={setSettingsTab}
       />
     </GlassProvider>
   )

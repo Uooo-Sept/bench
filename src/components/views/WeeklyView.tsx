@@ -1,7 +1,27 @@
 import { Sparkles } from 'lucide-react'
-import { weeklyReport } from '../../data/demo'
+import type { GeneratedWeeklyReport } from '../../lib/ai'
+import { AIActionButton } from '../AIActionButton'
 
-export function WeeklyView() {
+type WeeklyViewProps = {
+  report: GeneratedWeeklyReport
+  isSample: boolean
+  aiConfigured: boolean
+  aiBusy: boolean
+  aiError: string | null
+  onAIWeeklyAction: () => void
+}
+
+export function WeeklyView({
+  report,
+  isSample,
+  aiConfigured,
+  aiBusy,
+  aiError,
+  onAIWeeklyAction,
+}: WeeklyViewProps) {
+  const weekNumber = report.week.replace('第 ', '').replace(' 周', '')
+  const mark = `W${weekNumber.padStart(2, '0')}`
+
   return (
     <div className="view view--weekly">
       <header className="view-head">
@@ -10,31 +30,42 @@ export function WeeklyView() {
           <h1 className="view-title">周报</h1>
         </div>
         <div className="view-head__aside">
-          <span className="big-count">{weeklyReport.week.replace('第 ', '').replace(' 周', '')}</span>
+          <span className="big-count">{weekNumber}</span>
           <span>周</span>
         </div>
       </header>
 
+      {aiError ? <p className="github-notice">AI 周报失败：{aiError}</p> : null}
+
       <div className="weekly-layout">
         <aside className="weekly-aside">
-          <span className="weekly-aside__mark">W52</span>
-          <span className="weekly-aside__span">{weeklyReport.span}</span>
+          <span className="weekly-aside__mark">{mark}</span>
+          <span className="weekly-aside__span">{report.span}</span>
           <span className="weekly-aside__rule" />
           <span className="weekly-aside__ai">
             <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
-            AI 草稿
+            AI 草稿{isSample ? ' · 示例' : ''}
           </span>
-          <span className="weekly-aside__time">{weeklyReport.generatedAt}</span>
+          <span className="weekly-aside__time">{report.generatedAt}</span>
         </aside>
 
         <article className="weekly-report">
-          <p className="eyebrow">WEEKLY REVIEW · {weeklyReport.generatedAt}</p>
-          <h2 className="weekly-report__title serif">{weeklyReport.title}</h2>
-          <p className="weekly-report__summary">{weeklyReport.summary}</p>
+          <div className="weekly-report__top">
+            <p className="eyebrow">WEEKLY REVIEW · {report.generatedAt}</p>
+            <AIActionButton
+              configured={aiConfigured}
+              busy={aiBusy}
+              label={isSample ? '生成周报' : '重新生成周报'}
+              busyLabel="生成中…"
+              onClick={onAIWeeklyAction}
+            />
+          </div>
+          <h2 className="weekly-report__title serif">{report.title}</h2>
+          <p className="weekly-report__summary">{report.summary}</p>
 
           <div className="weekly-sections">
-            {weeklyReport.sections.map((section, index) => (
-              <section className="weekly-section" key={section.title}>
+            {report.sections.map((section, index) => (
+              <section className="weekly-section" key={`${section.title}-${index}`}>
                 <header>
                   <span className="weekly-section__num">
                     {String(index + 1).padStart(2, '0')}

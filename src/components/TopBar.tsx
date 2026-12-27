@@ -61,7 +61,7 @@ export function TopBar({ onSearch, onOpenSettings, connection }: TopBarProps) {
             className="settings-trigger"
             type="button"
             onClick={onOpenSettings}
-            aria-label={connection.tone === 'demo' ? '连接数据源' : '数据源设置'}
+            aria-label={connection.tone === 'demo' ? '设置数据源与 AI' : '数据源与 AI 设置'}
           >
             <Settings size={16} strokeWidth={1.7} aria-hidden="true" />
             {connection.tone !== 'demo' ? (
