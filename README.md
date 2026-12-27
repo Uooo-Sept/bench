@@ -17,7 +17,7 @@
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
 - **交互**：任务勾选 / 新增、实验记录新增 / 编辑、研究进度编辑、GitHub 同步、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；连接面板可在 GitHub / Zotero / AI 间切换。
 - **移动端**：PWA manifest、图标、Service Worker 壳；手机可先按网页方式使用。
-- **部署**：`vite build` 已通过；`.github/workflows/pages.yml` 可部署到 GitHub Pages。
+- **部署**：`vite build` 已通过；生产构建已在 `/bench/` 子路径下验证，manifest 与 Service Worker 正常；`.github/workflows/pages.yml` 可部署到 GitHub Pages。
 
 ![BENCH mobile](docs/preview-mobile.png)
 
