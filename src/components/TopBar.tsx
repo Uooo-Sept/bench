@@ -1,15 +1,25 @@
-import { Search } from 'lucide-react'
+import { Search, Settings } from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import { project } from '../data/demo'
 import { topbarOptics } from '../glass'
+import type { SyncStatus } from '../hooks/useGitHubTasks'
 import { useClock } from '../hooks/useClock'
 import { BrandMark } from './BrandMark'
 
 type TopBarProps = {
   onSearch: () => void
+  onOpenSettings: () => void
+  syncStatus: SyncStatus
 }
 
-export function TopBar({ onSearch }: TopBarProps) {
+function dotTone(status: SyncStatus) {
+  if (status === 'synced') return 'ok'
+  if (status === 'error') return 'error'
+  if (status === 'demo') return 'demo'
+  return 'busy'
+}
+
+export function TopBar({ onSearch, onOpenSettings, syncStatus }: TopBarProps) {
   const now = useClock()
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
   const shortcut = isMac ? '⌘K' : 'Ctrl K'
@@ -49,13 +59,22 @@ export function TopBar({ onSearch }: TopBarProps) {
           <kbd>{shortcut}</kbd>
         </button>
 
-        <div className="topbar__clock" aria-label={`${date} ${time}`}>
-          <span className="topbar__time">{time}</span>
-          <span className="topbar__date">{date}</span>
-        </div>
-
-        <div className="topbar__avatar" aria-hidden="true">
-          研
+        <div className="topbar__tools">
+          <div className="topbar__clock" aria-label={`${date} ${time}`}>
+            <span className="topbar__time">{time}</span>
+            <span className="topbar__date">{date}</span>
+          </div>
+          <button
+            className="settings-trigger"
+            type="button"
+            onClick={onOpenSettings}
+            aria-label={syncStatus === 'demo' ? '连接 GitHub' : 'GitHub 连接设置'}
+          >
+            <Settings size={16} strokeWidth={1.7} aria-hidden="true" />
+            {syncStatus !== 'demo' ? (
+              <span className="settings-trigger__dot" data-tone={dotTone(syncStatus)} aria-hidden="true" />
+            ) : null}
+          </button>
         </div>
       </div>
     </GlassSurface>

@@ -4,6 +4,7 @@ import { CommandPalette } from './components/CommandPalette'
 import { MobileNav } from './components/MobileNav'
 import { Rail } from './components/Rail'
 import { Scene } from './components/Scene'
+import { SettingsPanel } from './components/SettingsPanel'
 import { TopBar } from './components/TopBar'
 import { ExperimentsView } from './components/views/ExperimentsView'
 import { GitHubView } from './components/views/GitHubView'
@@ -14,24 +15,42 @@ import { TodayView } from './components/views/TodayView'
 import { WeeklyView } from './components/views/WeeklyView'
 import { initialTasks, type TaskItem, type ViewKey } from './data/demo'
 import { panelOptics } from './glass'
+import { useGitHubActivity } from './hooks/useGitHubActivity'
+import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useStoredState } from './hooks/useStoredState'
+import { verifyGitHub, type GitHubConfig } from './lib/github'
 import { viewMeta } from './navigation'
+
+function stamp() {
+  return new Date().toISOString()
+}
 
 function makeTask(title: string): TaskItem {
   const id =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
       : `task-${Date.now()}`
-  return { id, title, tag: '收件箱', due: '今天', done: false }
+  return { id, title, tag: '收件箱', due: '今天', done: false, updatedAt: stamp() }
 }
 
 export default function App() {
   const { view, navigate } = useHashView()
   const [tasks, setTasks] = useStoredState<TaskItem[]>('bench.tasks.v1', initialTasks)
+  const [githubConfig, setGithubConfig] = useStoredState<GitHubConfig | null>(
+    'bench.github.v1',
+    null,
+  )
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const isMobile = useMediaQuery('(max-width: 760px)')
+  const { status: syncStatus, error: syncError } = useGitHubTasks(
+    githubConfig,
+    tasks,
+    setTasks,
+  )
+  const activity = useGitHubActivity(githubConfig, view === 'github')
 
   useEffect(() => {
     document.title = `BENCH — ${viewMeta[view].title}`
@@ -48,13 +67,39 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const toggleTask = useCallback((id: string) => {
-    setTasks((current) => current.map((task) => (task.id === id ? { ...task, done: !task.done } : task)))
-  }, [setTasks])
+  const toggleTask = useCallback(
+    (id: string) => {
+      setTasks((current) =>
+        current.map((task) =>
+          task.id === id ? { ...task, done: !task.done, updatedAt: stamp() } : task,
+        ),
+      )
+    },
+    [setTasks],
+  )
 
-  const addTask = useCallback((title: string) => {
-    setTasks((current) => [...current, makeTask(title)])
-  }, [setTasks])
+  const addTask = useCallback(
+    (title: string) => {
+      setTasks((current) => [...current, makeTask(title)])
+    },
+    [setTasks],
+  )
+
+  const connectGitHub = useCallback(
+    async (next: GitHubConfig) => {
+      const verified = await verifyGitHub(next)
+      setGithubConfig({
+        token: next.token.trim(),
+        dataRepo: verified.dataRepo,
+        codeRepo: next.codeRepo?.trim() ? verified.codeRepo : '',
+      })
+    },
+    [setGithubConfig],
+  )
+
+  const disconnectGitHub = useCallback(() => {
+    setGithubConfig(null)
+  }, [setGithubConfig])
 
   return (
     <GlassProvider
@@ -64,8 +109,12 @@ export default function App() {
     >
       <Scene />
       <div className="app">
-        <Rail view={view} />
-        <TopBar onSearch={() => setPaletteOpen(true)} />
+        <Rail view={view} syncStatus={syncStatus} />
+        <TopBar
+          onSearch={() => setPaletteOpen(true)}
+          onOpenSettings={() => setSettingsOpen(true)}
+          syncStatus={syncStatus}
+        />
         <main className="stage-wrap">
           <GlassSurface
             className="stage-panel"
@@ -83,7 +132,16 @@ export default function App() {
                 {view === 'research' ? <ResearchView /> : null}
                 {view === 'literature' ? <LiteratureView /> : null}
                 {view === 'manuscript' ? <ManuscriptView /> : null}
-                {view === 'github' ? <GitHubView /> : null}
+                {view === 'github' ? (
+                  <GitHubView
+                    items={activity.items}
+                    commits={activity.commits}
+                    repoName={activity.repoName}
+                    live={activity.live}
+                    loading={activity.loading}
+                    error={activity.error}
+                  />
+                ) : null}
                 {view === 'weekly' ? <WeeklyView /> : null}
               </div>
             </div>
@@ -95,6 +153,15 @@ export default function App() {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         onNavigate={navigate}
+      />
+      <SettingsPanel
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        config={githubConfig}
+        syncStatus={syncStatus}
+        syncError={syncError}
+        onConnect={connectGitHub}
+        onDisconnect={disconnectGitHub}
       />
     </GlassProvider>
   )

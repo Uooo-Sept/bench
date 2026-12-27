@@ -14,6 +14,10 @@ export type TaskItem = {
   due: string
   done: boolean
   urgent?: boolean
+  /** ISO timestamp used when merging edits from two computers. */
+  updatedAt?: string
+  /** Demo tasks are never written to a real data repository. */
+  sample?: boolean
 }
 
 export type FeedSource = 'GitHub' | '数据' | 'Zotero' | 'AI'
@@ -103,11 +107,11 @@ export const demoDate = {
 }
 
 export const initialTasks: TaskItem[] = [
-  { id: 't-msx-1', title: '重跑 run-17 的 μmax 拟合', tag: 'μmax', due: '19:30', done: false },
-  { id: 't-check-2', title: '检查模型输入输出一致性', tag: 'ecModel', due: '今晚', done: false },
-  { id: 't-report-3', title: '给导师发本周进展', tag: '周报', due: '19:30', done: false, urgent: true },
-  { id: 't-read-4', title: '读 2 篇文献并做批注', tag: 'Zotero', due: '21:00', done: false },
-  { id: 't-data-5', title: '整理 F-2026-12-24 离线数据', tag: 'DATA', due: '09:00', done: true },
+  { id: 't-msx-1', title: '重跑 run-17 的 μmax 拟合', tag: 'μmax', due: '19:30', done: false, sample: true },
+  { id: 't-check-2', title: '检查模型输入输出一致性', tag: 'ecModel', due: '今晚', done: false, sample: true },
+  { id: 't-report-3', title: '给导师发本周进展', tag: '周报', due: '19:30', done: false, urgent: true, sample: true },
+  { id: 't-read-4', title: '读 2 篇文献并做批注', tag: 'Zotero', due: '21:00', done: false, sample: true },
+  { id: 't-data-5', title: '整理 F-2026-12-24 离线数据', tag: 'DATA', due: '09:00', done: true, sample: true },
 ]
 
 export const feed: FeedItem[] = [

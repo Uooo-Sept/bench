@@ -1,8 +1,17 @@
-import { commits, githubItems } from '../../data/demo'
+import type { CommitItem, GitHubItem } from '../../data/demo'
 
-export function GitHubView() {
-  const pulls = githubItems.filter((item) => item.kind === 'PR')
-  const issues = githubItems.filter((item) => item.kind === 'Issue')
+type GitHubViewProps = {
+  items: GitHubItem[]
+  commits: CommitItem[]
+  repoName: string
+  live: boolean
+  loading?: boolean
+  error?: string | null
+}
+
+export function GitHubView({ items, commits, repoName, live, loading, error }: GitHubViewProps) {
+  const pulls = items.filter((item) => item.kind === 'PR')
+  const issues = items.filter((item) => item.kind === 'Issue')
 
   return (
     <div className="view view--github">
@@ -12,10 +21,15 @@ export function GitHubView() {
           <h1 className="view-title">GitHub</h1>
         </div>
         <div className="view-head__aside view-head__aside--repo">
-          <span className="repo-name">ecModel</span>
-          <span>main · {commits.length + githubItems.length} 条动态</span>
+          <span className="repo-name">{repoName}</span>
+          <span>
+            {live ? 'live' : 'demo'} · {commits.length + items.length} 条动态
+            {loading ? ' · syncing' : ''}
+          </span>
         </div>
       </header>
+
+      {error ? <p className="github-notice">{error}</p> : null}
 
       <div className="github-layout">
         <section className="github-column" aria-labelledby="pr-heading">
@@ -26,18 +40,28 @@ export function GitHubView() {
             </div>
           </header>
           <div className="github-list">
-            {pulls.map((item) => (
-              <article className="github-row" key={item.id}>
-                <span className="github-row__number">#{item.number}</span>
-                <div className="github-row__body">
-                  <h3>{item.title}</h3>
-                  <p>{item.meta} · {item.time}</p>
-                </div>
-                <span className={`gh-state gh-state--${item.status}`}>
-                  {item.status === 'open' ? '待审阅' : item.status === 'merged' ? '已合并' : '已关闭'}
-                </span>
-              </article>
-            ))}
+            {pulls.length ? (
+              pulls.map((item) => (
+                <article className="github-row" key={item.id}>
+                  <span className="github-row__number">#{item.number}</span>
+                  <div className="github-row__body">
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.meta} · {item.time}
+                    </p>
+                  </div>
+                  <span className={`gh-state gh-state--${item.status}`}>
+                    {item.status === 'open'
+                      ? '待审阅'
+                      : item.status === 'merged'
+                        ? '已合并'
+                        : '已关闭'}
+                  </span>
+                </article>
+              ))
+            ) : (
+              <p className="github-empty">还没有 Pull requests。</p>
+            )}
           </div>
         </section>
 
@@ -49,18 +73,24 @@ export function GitHubView() {
             </div>
           </header>
           <div className="github-list">
-            {issues.map((item) => (
-              <article className="github-row" key={item.id}>
-                <span className="github-row__number">#{item.number}</span>
-                <div className="github-row__body">
-                  <h3>{item.title}</h3>
-                  <p>{item.meta} · {item.time}</p>
-                </div>
-                <span className={`gh-state gh-state--${item.status}`}>
-                  {item.status === 'open' ? '打开' : '已关闭'}
-                </span>
-              </article>
-            ))}
+            {issues.length ? (
+              issues.map((item) => (
+                <article className="github-row" key={item.id}>
+                  <span className="github-row__number">#{item.number}</span>
+                  <div className="github-row__body">
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.meta} · {item.time}
+                    </p>
+                  </div>
+                  <span className={`gh-state gh-state--${item.status}`}>
+                    {item.status === 'open' ? '打开' : '已关闭'}
+                  </span>
+                </article>
+              ))
+            ) : (
+              <p className="github-empty">还没有 Issues。</p>
+            )}
           </div>
         </section>
       </div>
@@ -74,14 +104,18 @@ export function GitHubView() {
           <span className="mono-chip">main</span>
         </header>
         <div className="commit-list">
-          {commits.map((commit) => (
-            <div className="commit-row" key={commit.hash}>
-              <span className="commit-row__hash">{commit.hash}</span>
-              <span className="commit-row__message">{commit.message}</span>
-              <span className="commit-row__time">{commit.time}</span>
-              <span className="commit-row__files">{commit.files}</span>
-            </div>
-          ))}
+          {commits.length ? (
+            commits.map((commit) => (
+              <div className="commit-row" key={commit.hash}>
+                <span className="commit-row__hash">{commit.hash}</span>
+                <span className="commit-row__message">{commit.message}</span>
+                <span className="commit-row__time">{commit.time}</span>
+                <span className="commit-row__files">{commit.files || '—'}</span>
+              </div>
+            ))
+          ) : (
+            <p className="github-empty">还没有提交。</p>
+          )}
         </div>
       </section>
     </div>

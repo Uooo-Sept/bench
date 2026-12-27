@@ -1,14 +1,24 @@
 import { GlassSurface } from 'nico-glass-kit'
 import type { ViewKey } from '../data/demo'
+import type { SyncStatus } from '../hooks/useGitHubTasks'
 import { railOptics } from '../glass'
 import { navItems } from '../navigation'
 import { BrandMark } from './BrandMark'
 
 type RailProps = {
   view: ViewKey
+  syncStatus: SyncStatus
 }
 
-export function Rail({ view }: RailProps) {
+const railStatus: Record<SyncStatus, { label: string; tone: string }> = {
+  demo: { label: '本地原型 · DEMO', tone: 'demo' },
+  connecting: { label: 'GitHub · 连接中', tone: 'busy' },
+  syncing: { label: 'GitHub · 同步中', tone: 'busy' },
+  synced: { label: 'GitHub · 任务已同步', tone: 'ok' },
+  error: { label: 'GitHub · 同步失败', tone: 'error' },
+}
+
+export function Rail({ view, syncStatus }: RailProps) {
   return (
     <GlassSurface
       as="aside"
@@ -51,9 +61,9 @@ export function Rail({ view }: RailProps) {
         </nav>
 
         <div className="rail__foot">
-          <div className="rail__status">
-            <span className="status-dot" />
-            <span>本地原型 · DEMO</span>
+          <div className="rail__status" title={railStatus[syncStatus].label}>
+            <span className="status-dot" data-tone={railStatus[syncStatus].tone} />
+            <span>{railStatus[syncStatus].label}</span>
           </div>
           <div className="rail__avatar" aria-label="研究者">
             研

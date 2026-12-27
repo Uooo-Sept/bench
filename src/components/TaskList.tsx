@@ -74,6 +74,10 @@ export function TaskList({ tasks, onToggle, onAdd }: TaskListProps) {
           </div>
         ) : null}
 
+        {!ordered.length && !adding ? (
+          <p className="task-empty">今天还没有待办。</p>
+        ) : null}
+
         {ordered.map((task, index) => (
           <div
             key={task.id}
