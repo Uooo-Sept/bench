@@ -29,6 +29,7 @@ import { useAIInsights } from './hooks/useAIInsights'
 import { useGitHubExperiments } from './hooks/useGitHubExperiments'
 import { useGitHubResearch } from './hooks/useGitHubResearch'
 import { useGitHubActivity } from './hooks/useGitHubActivity'
+import { useGitHubDiscovery } from './hooks/useGitHubDiscovery'
 import { useGitHubPresentations } from './hooks/useGitHubPresentations'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
@@ -108,6 +109,10 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [themePanelOpen, setThemePanelOpen] = useState(false)
+  const [railCollapsed, setRailCollapsed] = useStoredState<boolean>(
+    'bench.railCollapsed.v1',
+    false,
+  )
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
     githubConfig ? 'github' : zoteroConfig ? 'zotero' : aiConfig ? 'ai' : 'github',
   )
@@ -120,6 +125,7 @@ export default function App() {
     setTasks,
   )
   const activity = useGitHubActivity(githubConfig, Boolean(githubConfig))
+  const discovery = useGitHubDiscovery(githubConfig, view === 'github')
   const zotero = useZoteroItems(zoteroConfig)
   const { insights, saveInsights } = useAIInsights(githubConfig)
   const {
@@ -390,7 +396,7 @@ export default function App() {
       lensMapRasterScale={isMobile ? 0.22 : 0.32}
     >
       <Scene />
-      <div className="app">
+      <div className={`app${railCollapsed ? ' is-rail-collapsed' : ''}`}>
         <Rail view={view} connection={connection} />
         <TopBar
           project={project}
@@ -400,6 +406,8 @@ export default function App() {
           theme={mode}
           onToggleTheme={toggleTheme}
           onOpenTheme={() => setThemePanelOpen(true)}
+          railCollapsed={railCollapsed}
+          onToggleRail={() => setRailCollapsed((current) => !current)}
         />
         <main className="stage-wrap">
           <GlassSurface
@@ -472,6 +480,7 @@ export default function App() {
                     live={activity.live}
                     loading={activity.loading}
                     error={activity.error}
+                    discovery={discovery}
                   />
                 ) : null}
                 {view === 'weekly' ? (

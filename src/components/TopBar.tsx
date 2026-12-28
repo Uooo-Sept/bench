@@ -1,4 +1,12 @@
-import { Moon, Palette, Search, Settings, Sun } from 'lucide-react'
+import {
+  Moon,
+  Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Settings,
+  Sun,
+} from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import type { ProjectView } from '../lib/research'
 import { topbarOptics } from '../glass'
@@ -14,6 +22,8 @@ type TopBarProps = {
   theme: 'light' | 'dark'
   onToggleTheme: () => void
   onOpenTheme: () => void
+  railCollapsed: boolean
+  onToggleRail: () => void
 }
 
 export function TopBar({
@@ -24,6 +34,8 @@ export function TopBar({
   theme,
   onToggleTheme,
   onOpenTheme,
+  railCollapsed,
+  onToggleRail,
 }: TopBarProps) {
   const now = useClock()
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
@@ -45,18 +57,35 @@ export function TopBar({
       highlightIntensity={0.8}
     >
       <div className="topbar">
-        <a className="topbar__mobile-brand" href="#/today" aria-label="BENCH 首页">
-          <BrandMark size={25} />
-          <span>BENCH</span>
-        </a>
+        <div className="topbar__left">
+          <button
+            className="rail-toggle"
+            type="button"
+            onClick={onToggleRail}
+            aria-label={railCollapsed ? '展开左侧栏' : '收起左侧栏'}
+            aria-expanded={!railCollapsed}
+            title={railCollapsed ? '展开左侧栏' : '收起左侧栏'}
+          >
+            {railCollapsed ? (
+              <PanelLeftOpen size={16} strokeWidth={1.7} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={16} strokeWidth={1.7} aria-hidden="true" />
+            )}
+          </button>
 
-        <a className="topbar__project" href="#/research" aria-label="查看当前研究进度">
-          <span className="topbar__project-name">{project.name}</span>
-          <span className="topbar__project-phase">
-            <span className="phase-pip" />
-            {project.phase}
-          </span>
-        </a>
+          <a className="topbar__mobile-brand" href="#/today" aria-label="BENCH 首页">
+            <BrandMark size={25} />
+            <span>BENCH</span>
+          </a>
+
+          <a className="topbar__project" href="#/research" aria-label="查看当前研究进度">
+            <span className="topbar__project-name">{project.name}</span>
+            <span className="topbar__project-phase">
+              <span className="phase-pip" />
+              {project.phase}
+            </span>
+          </a>
+        </div>
 
         <button className="search-trigger" type="button" onClick={onSearch}>
           <Search size={16} strokeWidth={1.8} aria-hidden="true" />

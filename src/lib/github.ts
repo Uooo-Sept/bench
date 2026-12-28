@@ -165,7 +165,7 @@ async function githubFetch<T>(
 export function describeGitHubError(error: unknown) {
   if (error instanceof GitHubError) {
     if (error.status === 401) return 'Token 无效或已过期。'
-    if (error.status === 403) return '没有权限访问该仓库，或者触发了 GitHub 限流。'
+    if (error.status === 403) return 'GitHub 拒绝访问：可能是 Token 权限不足，或触发了限流。稍后可重试。'
     if (error.status === 404) return '找不到仓库，或 Token 没有该仓库的访问权限。'
     return `GitHub 返回 ${error.status}：${error.message}`
   }

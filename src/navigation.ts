@@ -36,6 +36,6 @@ export const viewMeta: Record<ViewKey, { title: string; kicker: string }> = {
   literature: { title: '文献', kicker: 'ZOTERO LIBRARY' },
   meetings: { title: '组会', kicker: 'MEETING FEEDBACK' },
   manuscript: { title: '手稿', kicker: 'WORD · IN PROGRESS' },
-  github: { title: 'GitHub', kicker: 'VERSION / DISCUSSIONS' },
+  github: { title: 'GitHub', kicker: 'VERSION / DISCOVERY' },
   weekly: { title: '周报', kicker: 'AI REVIEW' },
 }
