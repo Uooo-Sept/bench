@@ -61,9 +61,14 @@ export class ZoteroError extends Error {
 
 export function describeZoteroError(error: unknown) {
   if (error instanceof ZoteroError) {
-    if (error.status === 400) return 'Zotero 用户 ID 无效。'
+    if (error.status === 400) {
+      if (/应为数字/.test(error.message)) {
+        return 'User ID 只能填数字。请在 zotero.org/settings/keys 页面顶部复制数字 User ID；不要填用户名、邮箱或 API Key。'
+      }
+      return 'Zotero 拒绝了 User ID。请确认填的是 zotero.org/settings/keys 页面顶部那串数字，不是用户名或 group ID。'
+    }
     if (error.status === 403) return 'Zotero API Key 无效，或没有读取该文献库的权限。'
-    if (error.status === 404) return '找不到这个 Zotero 用户。'
+    if (error.status === 404) return '找不到这个 User ID。请确认填的是数字 User ID，并确认它属于你的 Zotero 账号。'
     if (error.status === 429) return 'Zotero 请求过于频繁，请稍后再试。'
     return `Zotero 返回 ${error.status}：${error.message}`
   }

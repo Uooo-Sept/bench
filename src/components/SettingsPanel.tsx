@@ -438,7 +438,7 @@ function ZoteroForm({
       <form className="settings__form" onSubmit={submit}>
         <label className="settings__field">
           <span className="settings__label">
-            Zotero 用户 ID <span>数字，在 Zotero 设置里能看到</span>
+            Zotero 用户 ID <span>只填数字 · 不是用户名或邮箱</span>
           </span>
           <input
             value={userId}
