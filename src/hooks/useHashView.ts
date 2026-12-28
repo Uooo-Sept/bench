@@ -9,6 +9,7 @@ const VIEW_KEYS: ViewKey[] = [
   'manuscript',
   'github',
   'weekly',
+  'meetings',
 ]
 
 function readHash(): ViewKey {

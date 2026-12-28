@@ -1,7 +1,7 @@
 # BENCH / 台面
 
 > 一个面向单人研究者的液态玻璃工作台。  
-> 当前为 **v0.7 可运行原型**，围绕「地衣芽孢杆菌 ecModel」项目定制。
+> 当前为 **v0.8 可运行原型**，围绕「地衣芽孢杆菌 ecModel」项目定制。
 >
 > 在线版：<https://uooo-sept.github.io/bench/>
 > 源码：<https://github.com/Uooo-Sept/bench>
@@ -15,17 +15,19 @@
 - **实验簿**：离线发酵运行记录；可新增 / 编辑运行、关联 CSV 文件名与大小、记录模型 / 阶段 / commit；连接 GitHub 后写入 `experiments.json`。μmax 曲线仍为示例。
 - **研究脊柱**：当前问题、模型版本、当前阶段可编辑；选择阶段后自动重算「完成 / 当前 / 未开始」；连接 GitHub 后写入 `research.json`。证据链接在连接后取真实实验 / GitHub / Zotero 最新条目，未连接时用示例。
 - **文献**：Zotero 最近入库的排版视图；连接后读取真实 Zotero 库（只读），有 DOI/URL 的条目标题可直接点击；未连接时为演示数据；预留「下一份手稿」入口。
+- **组会**：上传 .pptx、解析幻灯片文字、记录标题 / 日期 / 版本 / 文件；原文件存当前浏览器 IndexedDB，元数据写入私有仓库 `presentations.json`；可调用 AI 生成改进反馈，也可根据工作台当前数据生成一份组会 PPTX 草稿。
 - **手稿**：为以后用 Word 写的论文预留的位置。
 - **GitHub**：Pull requests、Issues、最近提交的整合视图；连接后读真实仓库。
-- **数据源连接**：顶栏齿轮 → GitHub / Zotero / AI 三个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key。都不需要 Git 命令。
+- **数据源连接**：顶栏齿轮 → GitHub / Zotero / AI 三个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key。都不需要 Git 命令。
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
-- **交互**：任务勾选 / 新增、实验记录新增 / 编辑、研究进度编辑、GitHub 同步、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；连接面板可在 GitHub / Zotero / AI 间切换。
+- **提醒**：私有数据仓库里的 GitHub Actions 每天北京时间 08:00 读取未完成任务，通过 ntfy 推送到手机；当前主题为随机长字符串。触发条件：至少有一条未完成任务；没有任务时不推送。设置文件为 `notifications.json`。
+- **交互**：任务勾选 / 新增、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 同步、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；连接面板可在 GitHub / Zotero / AI 间切换。
 - **移动端**：PWA manifest、图标、Service Worker 壳；手机可先按网页方式使用。
 - **部署**：已通过 `.github/workflows/pages.yml` 上线到 GitHub Pages：<https://uooo-sept.github.io/bench/>。生产构建在 `/bench/` 子路径下验证通过，manifest 与 Service Worker 正常；离线重载可打开缓存壳。
 
 ![BENCH mobile](docs/preview-mobile.png)
 
-其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png)
+其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
 
 ## 当前边界
 
@@ -34,13 +36,16 @@
 - GitHub、Zotero、AI 连接已经可以工作，但需要你提供自己的仓库/Token、Zotero API Key 或模型 API Key；未连接时仍显示演示数据。
 - GitHub 连接后任务、实验元数据、研究进度与 AI 结果会写入仓库；代码仓库的 Issues / PR / commits 会读取真实数据；数据仓库必须是 Private。
 - Zotero 连接后只读取最近 25 条顶层文献的元数据；不下载 PDF，也不修改 Zotero。阅读状态由标签「待读 / 在读 / 已读」推断。
-- AI：今日摘要与周报是**按需生成**，不是自动定时任务。未配置模型时显示示例；生成时会把任务、GitHub 动态、实验元数据、Zotero 元数据和当前研究阶段发给所填 Endpoint，不上传 PDF 或 CSV。有 GitHub 连接时结果写入 `insights.json`，否则只保存在本机浏览器。
+- AI：今日摘要与周报是**按需生成**，不是自动定时任务。未配置模型时显示示例；生成时会把任务、GitHub 动态、实验元数据、Zotero 元数据和当前研究阶段发给所填 Endpoint，不上传 PDF 或 CSV。有 GitHub 连接时结果写入 `insights.json`，否则只保存在本机浏览器。组会反馈与周报一样按需生成，会把当前工作台上下文和 PPT 幻灯片文字发给 Endpoint；只上传文字，不上传 PPTX。
 - 原始 CSV：不进入 GitHub。实验簿支持记录 CSV 文件名 / 大小，并可选择本机文件；CSV 本体仍由 Syncthing 在两台电脑间同步，需按指南配置。μmax 曲线仍为示例数据。
-- 双机同步：**真实任务**、**实验记录元数据**与**研究进度**已可通过私有 GitHub 仓库同步；示例任务与示例实验只留在本机。打开/刷新/切回页面会拉取仓库数据；任务与实验按 ID 合并，研究进度按更新时间取较新的一版。AI 结果写入 `insights.json` 并同步；Zotero 文献跟随 Zotero 账号；CSV 本体由 Syncthing 同步，需按指南配置。
+- 组会文件：PPTX 原始二进制只保存在上传它的浏览器 IndexedDB 中；幻灯片文字、标题、日期、版本、反馈写入 `presentations.json`。换浏览器 / 手机看不到原文件，但能读到记录和反馈；跨设备原文件同步仍待办。
+- 提醒：ntfy workflow 位于私有仓库 `.github/workflows/remind.yml`；主题与开关在 `notifications.json`。当前提醒时间固定为 08:00 Asia/Shanghai，主题与开关的界面调整还没做；GitHub Actions 定时任务可能有几分钟延迟。
+- 双机同步：**真实任务**、**实验记录元数据**、**研究进度**与**组会元数据**已可通过私有 GitHub 仓库同步；示例任务与示例实验只留在本机。打开/刷新/切回页面会拉取仓库数据；任务与实验按 ID 合并，研究进度按更新时间取较新的一版。AI 结果写入 `insights.json` 并同步；Zotero 文献跟随 Zotero 账号；CSV 本体由 Syncthing 同步，需按指南配置。
 - 最新动态与研究证据：没有任何真实数据源时显示示例；连接后显示真实最新条目，缺失的来源以占位条目代替，不再混入演示数据。
-- GitHub Pages 与 `bench` 公开仓库已经上线；但私有 `bench-data` 连接、Zotero、AI 的真实账号还没在 BENCH 里完成验证，现有接口测试使用模拟响应。
+- GitHub Pages 与 `bench` 公开仓库、私有 `bench-data`、Zotero 与 AI 连接已实测；提醒 workflow 已发出一次成功的测试推送。
 - 发酵罐在线监测 / 数字孪生：仅出现在研究阶段里，尚未进入界面功能。
 - 左下角状态会聚合显示：`本地原型 · DEMO` → `GitHub · 任务已同步` / `Zotero · 文献已同步` / `数据源 · 已连接` / 失败状态。
+- 文献影响因子、横向 / 纵向对比尚未加入；需要 JCR/IF 表后再做。
 
 ## 本地运行
 
@@ -76,7 +81,7 @@ npm run preview
 ![AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png)
 
 - 应用通过 GitHub API 直连，不经过自建服务器。
-- 任务写在数据仓库的 `tasks.json`，实验运行元数据写在 `experiments.json`，研究进度写在 `research.json`。任务和实验按 ID 与 `updatedAt` 合并，研究进度按更新时间取较新版本。
+- 任务写在数据仓库的 `tasks.json`，实验运行元数据写在 `experiments.json`，研究进度写在 `research.json`，组会元数据与反馈写在 `presentations.json`。任务和实验按 ID 与 `updatedAt` 合并，研究进度按更新时间取较新版本。
 - Issues / PR / commits 从代码仓库读取。
 - 示例任务与示例实验只在本机显示，不会写入仓库；真实数据按 ID 与 `updatedAt` 合并。CSV 本体仍在 Syncthing 本地目录，不上传 GitHub。
 - Token / API Key 只保存在当前浏览器；GitHub 步骤见 [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md)，Zotero 步骤见 [docs/ZOTERO_SETUP.md](docs/ZOTERO_SETUP.md)。
@@ -89,7 +94,7 @@ npm run preview
 ```
 GitHub Pages（公开的静态应用壳）
         │  GitHub API，细粒度 token 保存在浏览器本机
-私有数据仓库（tasks.json、experiments.json、research.json、insights.json）
+私有数据仓库（tasks.json、experiments.json、research.json、presentations.json、insights.json、notifications.json）
         │  GitHub API，细粒度 token 保存在浏览器本机
 Zotero Cloud ── Web API 只读 ──> 文献页
 OpenAI-compatible AI API（DeepSeek / 本地模型）<── 按需生成摘要与周报
@@ -98,7 +103,7 @@ OpenAI-compatible AI API（DeepSeek / 本地模型）<── 按需生成摘要�
 ```
 
 - 不租服务器，不买数据库；应用、私有仓库、Pages、Actions、Syncthing 都在免费额度内。
-- 文本和代码走 GitHub；原始 CSV 不进 Git，避免触碰 GitHub 的文件大小和仓库建议上限。
+- 文本和代码走 GitHub；原始 CSV 与 PPTX 不进 Git，避免触碰 GitHub 的文件大小和仓库建议上限。
 - 你不需要手动学 Git：应用替你 commit / push。
 - 如果干实验电脑不能装环境，可以改成浏览器直连 GitHub 的模式；如果完全离线，用数据包 + 哈希清单导入。
 
@@ -109,6 +114,7 @@ OpenAI-compatible AI API（DeepSeek / 本地模型）<── 按需生成摘要�
 3. 在连接面板的 AI 标签里填入 DeepSeek API Key（或本地兼容端点），生成一次摘要/周报并验证 `insights.json` 已写入。
 4. 按 [docs/SYNCTHING_SETUP.md](docs/SYNCTHING_SETUP.md) 在两台电脑上配置 Syncthing CSV 目录。
 5. 等以上接入并确认后，进入发酵罐在线接入与数字孪生；周报自动定时生成也可补上。
+6. 下一步补：提醒主题 / 开关的设置界面、JCR/IF 导入与文献对比、组会文件跨设备同步。
 
 ## 目录
 

@@ -6,6 +6,7 @@ export type ViewKey =
   | 'manuscript'
   | 'github'
   | 'weekly'
+  | 'meetings'
 
 export type TaskItem = {
   id: string
@@ -52,6 +53,27 @@ export type ExperimentItem = {
   /** ISO timestamp used when merging edits from two computers. */
   updatedAt?: string
   /** Demo runs are never written to a real data repository. */
+  sample?: boolean
+}
+
+export type PresentationSlide = {
+  number: number
+  text: string
+}
+
+export type PresentationItem = {
+  id: string
+  title: string
+  date: string
+  version: string
+  fileName: string
+  fileSize: string
+  slides: PresentationSlide[]
+  feedback?: string
+  feedbackAt?: string
+  createdAt: string
+  updatedAt: string
+  /** Demo presentations are never written to a real data repository. */
   sample?: boolean
 }
 

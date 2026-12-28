@@ -8,6 +8,8 @@ repositories and npm packages.
 - [Lucide](https://github.com/lucide-icons/lucide) — ISC, © Cole Bemis / Lucide Contributors.
 - [React](https://react.dev/) and [React DOM](https://react.dev/) — MIT, © Meta Platforms, Inc. and affiliates.
 - [Scheduler](https://www.npmjs.com/package/scheduler) — MIT, © Meta Platforms, Inc. and affiliates.
+- [JSZip](https://github.com/Stuk/jszip) — MIT or GPLv3 (used under MIT), © 2009–2016 Stuart Knightley and contributors. Used to read `.pptx` slide XML client-side.
+- [PptxGenJS](https://github.com/gitbrent/PptxGenJS) — MIT, © 2015–2022 Brent Ely. Used to generate group-meeting `.pptx` drafts client-side.
 - [Montserrat](https://github.com/JulietaUla/Montserrat) — SIL Open Font License 1.1, © The Montserrat.Git Project Authors.
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) — SIL Open Font License 1.1, © The JetBrains Mono Project Authors.
 - [Vite](https://vite.dev/) — MIT; build tool used during development and deployment.

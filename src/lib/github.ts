@@ -1,4 +1,10 @@
-import type { CommitItem, ExperimentItem, GitHubItem, TaskItem } from '../data/demo'
+import type {
+  CommitItem,
+  ExperimentItem,
+  GitHubItem,
+  PresentationItem,
+  TaskItem,
+} from '../data/demo'
 
 export type GitHubConfig = {
   token: string
@@ -68,6 +74,12 @@ export type ExperimentsFile = {
   version: number
   updatedAt: string
   experiments: ExperimentItem[]
+}
+
+export type PresentationsFile = {
+  version: number
+  updatedAt: string
+  presentations: PresentationItem[]
 }
 
 export type GitHubActivity = {
@@ -381,6 +393,51 @@ export function mergeExperiments(remote: ExperimentItem[], local: ExperimentItem
     const remoteTime = current.updatedAt ? Date.parse(current.updatedAt) : 0
     const localTime = run.updatedAt ? Date.parse(run.updatedAt) : 0
     if (localTime > remoteTime) byId.set(run.id, run)
+  }
+  return Array.from(byId.values())
+}
+
+export async function getPresentationsFile(config: GitHubConfig) {
+  const file = await getJsonFile<Partial<PresentationsFile>>(config, 'presentations.json')
+  if (!file) return null
+  return {
+    sha: file.sha,
+    presentations: Array.isArray(file.data.presentations) ? file.data.presentations : [],
+    updatedAt:
+      typeof file.data.updatedAt === 'string' ? file.data.updatedAt : undefined,
+  }
+}
+
+export async function putPresentationsFile(
+  config: GitHubConfig,
+  presentations: PresentationItem[],
+  sha: string | undefined,
+  message: string,
+) {
+  const payload: PresentationsFile = {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    presentations,
+  }
+  return putJsonFile(config, 'presentations.json', payload, sha, message)
+}
+
+/** Merge remote presentation metadata by record id; the newer updatedAt wins. */
+export function mergePresentations(remote: PresentationItem[], local: PresentationItem[]) {
+  const byId = new Map<string, PresentationItem>()
+  for (const item of remote) {
+    if (item && typeof item.id === 'string') byId.set(item.id, item)
+  }
+  for (const item of local) {
+    if (!item || typeof item.id !== 'string') continue
+    const current = byId.get(item.id)
+    if (!current) {
+      byId.set(item.id, item)
+      continue
+    }
+    const remoteTime = current.updatedAt ? Date.parse(current.updatedAt) : 0
+    const localTime = item.updatedAt ? Date.parse(item.updatedAt) : 0
+    if (localTime > remoteTime) byId.set(item.id, item)
   }
   return Array.from(byId.values())
 }

@@ -10,6 +10,7 @@ import { ExperimentsView } from './components/views/ExperimentsView'
 import { GitHubView } from './components/views/GitHubView'
 import { LiteratureView } from './components/views/LiteratureView'
 import { ManuscriptView } from './components/views/ManuscriptView'
+import { MeetingsView } from './components/views/MeetingsView'
 import { ResearchView } from './components/views/ResearchView'
 import { TodayView } from './components/views/TodayView'
 import { WeeklyView } from './components/views/WeeklyView'
@@ -19,6 +20,7 @@ import {
   initialTasks,
   weeklyReport as sampleWeeklyReport,
   type ExperimentItem,
+  type PresentationItem,
   type TaskItem,
 } from './data/demo'
 import { panelOptics } from './glass'
@@ -26,6 +28,7 @@ import { useAIInsights } from './hooks/useAIInsights'
 import { useGitHubExperiments } from './hooks/useGitHubExperiments'
 import { useGitHubResearch } from './hooks/useGitHubResearch'
 import { useGitHubActivity } from './hooks/useGitHubActivity'
+import { useGitHubPresentations } from './hooks/useGitHubPresentations'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
 import { useMediaQuery } from './hooks/useMediaQuery'
@@ -35,6 +38,7 @@ import {
   dateKey,
   describeAIError,
   generateDailyInsight,
+  generatePresentationFeedback,
   generateWeeklyReport,
   type AIConfig,
   type GeneratedWeeklyReport,
@@ -82,6 +86,10 @@ export default function App() {
     'bench.research.v1',
     defaultResearch,
   )
+  const [presentations, setPresentations] = useStoredState<PresentationItem[]>(
+    'bench.presentations.v1',
+    [],
+  )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
@@ -107,6 +115,11 @@ export default function App() {
     githubConfig,
     research,
     setResearch,
+  )
+  const { error: presentationSyncError } = useGitHubPresentations(
+    githubConfig,
+    presentations,
+    setPresentations,
   )
   const project = deriveProject(research)
   const connection = describeConnection(syncStatus, Boolean(githubConfig), zotero.status, Boolean(zoteroConfig))
@@ -241,6 +254,52 @@ export default function App() {
     now: new Date(),
   })
 
+  const savePresentation = useCallback(
+    (next: PresentationItem) => {
+      setPresentations((current) => {
+        const exists = current.some((item) => item.id === next.id)
+        return exists
+          ? current.map((item) => (item.id === next.id ? next : item))
+          : [...current, next]
+      })
+    },
+    [setPresentations],
+  )
+
+  const generatePresentationFeedbackFor = async (
+    presentation: PresentationItem,
+  ) => {
+    if (!aiConfig) throw new Error('请先配置 AI。')
+    const feedback = await generatePresentationFeedback(aiConfig, {
+      ...insightData(),
+      title: presentation.title,
+      date: presentation.date,
+      version: presentation.version,
+      slides: presentation.slides,
+    })
+    const now = stamp()
+    setPresentations((current) =>
+      current.map((item) =>
+        item.id === presentation.id
+          ? { ...item, feedback, feedbackAt: now, updatedAt: now }
+          : item,
+      ),
+    )
+  }
+
+  const generateMeetingDeck = async () => {
+    const { buildMeetingDeck } = await import('./lib/deck')
+    await buildMeetingDeck({
+      project,
+      stages: research.stages,
+      tasks,
+      experiments: experimentRuns,
+      papers: zoteroConfig && zotero.status === 'synced' ? zotero.items : [],
+      weekly: insights.weekly ?? null,
+      now: new Date(),
+    })
+  }
+
   const generateBrief = async () => {
     if (!aiConfig) {
       openAISettings()
@@ -356,6 +415,17 @@ export default function App() {
                     items={zotero.items}
                     loading={zotero.status === 'connecting'}
                     error={zotero.error}
+                  />
+                ) : null}
+                {view === 'meetings' ? (
+                  <MeetingsView
+                    presentations={presentations}
+                    syncError={presentationSyncError}
+                    aiConfigured={Boolean(aiConfig)}
+                    onSave={savePresentation}
+                    onGenerateFeedback={generatePresentationFeedbackFor}
+                    onGenerateDeck={generateMeetingDeck}
+                    onOpenAISettings={openAISettings}
                   />
                 ) : null}
                 {view === 'manuscript' ? <ManuscriptView /> : null}
