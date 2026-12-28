@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ntfy probe pending</title></head><body><pre id="out">pending</pre><script>
+const topic = 'bench-live-probe-' + Date.now();
+fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+  method: 'POST',
+  headers: { Title: 'BENCH Live Test', Tags: 'memo', 'Content-Type': 'text/plain; charset=utf-8' },
+  body: 'BENCH live origin CORS test',
+}).then((r) => {
+  document.getElementById('out').textContent = 'status=' + r.status;
+  document.title = 'ntfy status=' + r.status;
+}).catch((e) => {
+  document.getElementById('out').textContent = 'error=' + e;
+  document.title = 'ntfy error=' + e;
+});
+</script></body></html>
