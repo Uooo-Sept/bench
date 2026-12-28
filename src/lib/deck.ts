@@ -3,12 +3,12 @@ import type { ExperimentItem, PaperItem, StageItem, TaskItem } from '../data/dem
 import type { GeneratedWeeklyReport } from './ai'
 import type { ProjectView } from './research'
 
-const PAPER = 'F4F5EE'
-const INK = '102520'
-const MUTED = '61716C'
-const LINE = 'CBD4CC'
+const PAPER = 'F5F6FF'
+const INK = '0D1D3A'
+const MUTED = '6B7690'
+const LINE = 'D4DCF1'
 const LIME = 'D7FF5D'
-const DARK = '0B2521'
+const DARK = '071127'
 const HEAD = 'Aptos Display'
 const BODY = 'Aptos'
 
@@ -156,8 +156,8 @@ export async function buildMeetingDeck(input: MeetingDeckInput) {
       y: 1.15,
       w: 4.25,
       h: 4.25,
-      fill: { color: '153C36' },
-      line: { color: '24554C', width: 1 },
+      fill: { color: '12244A' },
+      line: { color: '263C6B', width: 1 },
     })
     slide.addText('BENCH / GROUP MEETING', {
       x: 0.72,
@@ -191,15 +191,15 @@ export async function buildMeetingDeck(input: MeetingDeckInput) {
       h: 1.0,
       fontFace: BODY,
       fontSize: 17,
-      color: 'C6D5CD',
+      color: 'C7D4F0',
       margin: 0,
       fit: 'shrink',
     })
     slide.addText(
       [
-        { text: '模型  ', options: { color: '7D9890' } },
+        { text: '模型  ', options: { color: '8A96B5' } },
         { text: input.project.model, options: { bold: true, color: 'FFFFFF' } },
-        { text: '     阶段  ', options: { color: '7D9890' } },
+        { text: '     阶段  ', options: { color: '8A96B5' } },
         {
           text: `${input.project.phaseNumber}/${input.project.phaseTotal} · ${input.project.phase}`,
           options: { bold: true, color: 'FFFFFF' },
@@ -222,7 +222,7 @@ export async function buildMeetingDeck(input: MeetingDeckInput) {
       h: 0.35,
       fontFace: BODY,
       fontSize: 12,
-      color: 'C6D5CD',
+      color: 'C7D4F0',
       align: 'right',
       margin: 0,
     })
@@ -234,7 +234,7 @@ export async function buildMeetingDeck(input: MeetingDeckInput) {
       fontFace: HEAD,
       fontSize: 42,
       bold: true,
-      color: '24554C',
+      color: '263C6B',
       align: 'right',
       margin: 0,
     })
@@ -514,7 +514,7 @@ export async function buildMeetingDeck(input: MeetingDeckInput) {
       y: 1.72,
       w: 5.18,
       h: 4.4,
-      fill: { color: 'E8ECE3' },
+      fill: { color: 'E8ECFA' },
       line: { color: LINE, width: 0.8 },
     })
     slide.addText('需要讨论', {

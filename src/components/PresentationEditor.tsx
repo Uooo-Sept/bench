@@ -152,7 +152,6 @@ export function PresentationEditor({
         className="settings-panel presentation-editor-panel"
         cornerRadius={30}
         optics={overlayOptics}
-        overLight
         elasticity={0.04}
         highlightIntensity={0.9}
       >

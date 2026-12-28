@@ -7,7 +7,7 @@
 > 源码：<https://github.com/Uooo-Sept/bench>
 > 私有数据仓库：<https://github.com/Uooo-Sept/bench-data>
 
-![BENCH Today](docs/preview-today.png)
+![BENCH Today](docs/preview-today.jpg)
 
 ## 已可运行
 
@@ -27,7 +27,7 @@
 
 ![BENCH mobile](docs/preview-mobile.png)
 
-其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
+其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [组会 · 浅色](docs/preview-meetings-light.jpg) · [组会 · 深色](docs/preview-meetings-dark.jpg) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
 
 ## 当前边界
 
@@ -46,6 +46,7 @@
 - 发酵罐在线监测 / 数字孪生：仅出现在研究阶段里，尚未进入界面功能。
 - 左下角状态会聚合显示：`本地原型 · DEMO` → `GitHub · 任务已同步` / `Zotero · 文献已同步` / `数据源 · 已连接` / 失败状态。
 - 文献影响因子、横向 / 纵向对比尚未加入；需要 JCR/IF 表后再做。
+- 液态玻璃的真实 SVG 折射只在 Chromium 开启；Safari / Firefox 会降级成普通 blur。浅色 / 深色主题在 WebKit 下已检查，Chromium 的高折射效果比低阶渲染更明显。
 
 ## 本地运行
 
@@ -66,8 +67,10 @@ npm run preview
 
 ## 设计
 
-- **材质**：使用 [nico-glass-kit](https://github.com/more-nico/nico-glass-kit)，与当前 DeepSeek Harness 的 Nico 液态玻璃主题同源的玻璃材质；真实折射、边缘色散、hover 弹性。
-- **壁纸**：Ernst Haeckel《Discomedusae》(1904)，公有领域，来自 Wikimedia Commons。生物学图谱和菌株研究形成呼应。
+- **材质**：使用 [nico-glass-kit](https://github.com/more-nico/nico-glass-kit)，与当前 DeepSeek Harness 的 Nico 液态玻璃主题同源的玻璃材质；Chromium 下启用真实折射、边缘色散和 hover 弹性，Safari / Firefox 自动降级为普通 blur 玻璃。
+- **主题**：浅色为浅蓝—淡紫渐变，深色切换为午夜蓝；顶栏的月亮 / 太阳按钮在 0.35 秒内切换。玻璃面板用 `light-dark()`  tints 跟随模式，Haeckel 图案降为低对比纹理保留个人识别度。
+- **动效**：视图淡入、命令面板、右侧设置抽屉式入场、按钮 hover 与玻璃弹性跟随；没有照搬通用看板 / 决策卡片 / 周日历，避免大众化卡片墙。
+- **壁纸**：Ernst Haeckel《Discomedusae》(1904)，公有领域，来自 Wikimedia Commons。作为低对比纹理叠在浅蓝淡紫底色上，生物学图谱和菌株研究形成呼应。
 - **避免卡片墙**：只有大块玻璃面板作为「空间」，内容用连续列表、表格、时间链和一条研究脊柱组织；没有 KPI 圆环、没有图标宫格。
 - **界面少写说明**：以字段、编号、状态和动作说话。
 - **个性化**：当前问题、μmax 拟合阶段、离线发酵数据、Zotero、Word 手稿、Issues/PR 全部按你的实际工作流命名。

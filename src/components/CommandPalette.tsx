@@ -79,7 +79,6 @@ export function CommandPalette({ open, onClose, onNavigate }: CommandPaletteProp
         className="palette"
         cornerRadius={28}
         optics={overlayOptics}
-        overLight
         elasticity={0.04}
         highlightIntensity={0.9}
       >

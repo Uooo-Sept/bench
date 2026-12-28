@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b302b" />
+    <meta name="theme-color" content="#e8f0ff" />
     <meta name="description" content="BENCH — 个人科研工作台。液态玻璃界面，研究问题、实验记录、文献与 GitHub 动态、AI 周报集中在一个工作台。" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -12,6 +12,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="BENCH" />
     <title>BENCH — 个人科研工作台</title>
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('bench.theme.v1')
+          const theme = stored === 'dark' ? 'dark' : 'light'
+          document.documentElement.dataset.theme = theme
+          document.documentElement.style.colorScheme = theme
+          const meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#070b18' : '#e8f0ff')
+        } catch {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

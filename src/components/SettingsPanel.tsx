@@ -135,7 +135,6 @@ export function SettingsPanel(props: SettingsPanelProps) {
         className="settings-panel"
         cornerRadius={30}
         optics={overlayOptics}
-        overLight
         elasticity={0.04}
         highlightIntensity={0.9}
       >

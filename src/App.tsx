@@ -33,6 +33,7 @@ import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useStoredState } from './hooks/useStoredState'
+import { useTheme } from './hooks/useTheme'
 import { useZoteroItems } from './hooks/useZoteroItems'
 import {
   dateKey,
@@ -68,6 +69,7 @@ function makeTask(title: string): TaskItem {
 
 export default function App() {
   const { view, navigate } = useHashView()
+  const { theme, toggleTheme } = useTheme()
   const [tasks, setTasks] = useStoredState<TaskItem[]>('bench.tasks.v1', initialTasks)
   const [githubConfig, setGithubConfig] = useStoredState<GitHubConfig | null>(
     'bench.github.v1',
@@ -355,7 +357,7 @@ export default function App() {
   return (
     <GlassProvider
       quality={isMobile ? 'medium' : 'high'}
-      overLight
+      overLight={theme === 'light'}
       lensMapRasterScale={isMobile ? 0.22 : 0.32}
     >
       <Scene />
@@ -366,6 +368,8 @@ export default function App() {
           onSearch={() => setPaletteOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
           connection={connection}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
         <main className="stage-wrap">
           <GlassSurface

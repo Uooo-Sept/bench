@@ -12,27 +12,23 @@ const base: Partial<GlassOptics> = {
 export const panelOptics: Partial<GlassOptics> = {
   ...base,
   blur: 26,
-  tint: 'rgb(249 252 247)',
   tintStrength: 0.27,
 }
 
 export const railOptics: Partial<GlassOptics> = {
   ...base,
   blur: 30,
-  tint: 'rgb(250 253 249)',
   tintStrength: 0.40,
 }
 
 export const topbarOptics: Partial<GlassOptics> = {
   ...base,
   blur: 24,
-  tint: 'rgb(249 252 247)',
   tintStrength: 0.34,
 }
 
 export const overlayOptics: Partial<GlassOptics> = {
   ...base,
   blur: 36,
-  tint: 'rgb(247 252 247)',
   tintStrength: 0.56,
 }

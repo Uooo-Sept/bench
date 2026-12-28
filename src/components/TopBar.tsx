@@ -1,4 +1,4 @@
-import { Search, Settings } from 'lucide-react'
+import { Moon, Search, Settings, Sun } from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import type { ProjectView } from '../lib/research'
 import { topbarOptics } from '../glass'
@@ -11,9 +11,18 @@ type TopBarProps = {
   onSearch: () => void
   onOpenSettings: () => void
   connection: ConnectionState
+  theme: 'light' | 'dark'
+  onToggleTheme: () => void
 }
 
-export function TopBar({ project, onSearch, onOpenSettings, connection }: TopBarProps) {
+export function TopBar({
+  project,
+  onSearch,
+  onOpenSettings,
+  connection,
+  theme,
+  onToggleTheme,
+}: TopBarProps) {
   const now = useClock()
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
   const shortcut = isMac ? '⌘K' : 'Ctrl K'
@@ -58,6 +67,19 @@ export function TopBar({ project, onSearch, onOpenSettings, connection }: TopBar
             <span className="topbar__time">{time}</span>
             <span className="topbar__date">{date}</span>
           </div>
+          <button
+            className="theme-trigger"
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'dark' ? (
+              <Sun size={16} strokeWidth={1.7} aria-hidden="true" />
+            ) : (
+              <Moon size={16} strokeWidth={1.7} aria-hidden="true" />
+            )}
+          </button>
           <button
             className="settings-trigger"
             type="button"

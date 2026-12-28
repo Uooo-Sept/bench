@@ -76,7 +76,6 @@ export function ResearchEditor({ initial, onClose, onSave }: ResearchEditorProps
         className="settings-panel research-editor-panel"
         cornerRadius={30}
         optics={overlayOptics}
-        overLight
         elasticity={0.04}
         highlightIntensity={0.9}
       >
