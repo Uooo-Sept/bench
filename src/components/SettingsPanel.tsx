@@ -16,7 +16,6 @@ import {
 import {
   generateNtfyTopic,
   ntfyTopicUrl,
-  sendNtfyTest,
   type NotificationConfig,
 } from '../lib/notifications'
 
@@ -698,7 +697,6 @@ function ReminderForm({
   const [enabled, setEnabled] = useState(config.enabled)
   const [topic, setTopic] = useState(config.ntfyTopic)
   const [busy, setBusy] = useState(false)
-  const [testBusy, setTestBusy] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -733,20 +731,6 @@ function ReminderForm({
       setLocalError(describeGitHubError(err))
     } finally {
       setBusy(false)
-    }
-  }
-
-  const test = async () => {
-    setLocalError(null)
-    setNotice(null)
-    setTestBusy(true)
-    try {
-      await sendNtfyTest(topic)
-      setNotice('测试推送已发送。手机 ntfy 应收到 BENCH Test。')
-    } catch (err) {
-      setLocalError(err instanceof Error ? err.message : '测试推送失败')
-    } finally {
-      setTestBusy(false)
     }
   }
 
@@ -851,14 +835,6 @@ function ReminderForm({
               data-tone={isReady ? 'ok' : 'demo'}
             />
             {busy ? '保存中…' : '保存提醒设置'}
-          </button>
-          <button
-            className="settings__secondary"
-            type="button"
-            onClick={() => void test()}
-            disabled={testBusy || !cleanTopic}
-          >
-            {testBusy ? '发送中…' : '发送测试'}
           </button>
           <span className="settings__status">
             <span className="status-dot" data-tone={isReady ? 'ok' : 'demo'} />

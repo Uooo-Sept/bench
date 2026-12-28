@@ -51,21 +51,3 @@ export function ntfyTopicUrl(topic: string) {
   return `https://ntfy.sh/${encodeURIComponent(topic.trim())}`
 }
 
-export async function sendNtfyTest(topic: string) {
-  const clean = topic.trim()
-  if (!clean) throw new Error('请先填写或生成一个 ntfy 主题。')
-  const today = new Date().toLocaleDateString('zh-CN')
-  const response = await fetch(ntfyTopicUrl(clean), {
-    method: 'POST',
-    signal: AbortSignal.timeout(20_000),
-    headers: {
-      Title: 'BENCH Test',
-      Tags: 'memo',
-      'Content-Type': 'text/plain; charset=utf-8',
-    },
-    body: `BENCH 提醒通道测试成功 · ${today}\n\n手机订阅此主题后，每天北京时间 08:00 会收到未完成任务。`,
-  })
-  if (!response.ok) {
-    throw new Error(`ntfy 返回 ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`)
-  }
-}

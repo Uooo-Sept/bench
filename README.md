@@ -18,7 +18,7 @@
 - **组会**：上传 .pptx、解析幻灯片文字、记录标题 / 日期 / 版本 / 文件；原文件存当前浏览器 IndexedDB，元数据写入私有仓库 `presentations.json`；可调用 AI 生成改进反馈，也可根据工作台当前数据生成一份组会 PPTX 草稿。
 - **手稿**：为以后用 Word 写的论文预留的位置。
 - **GitHub**：Pull requests、Issues、最近提交的整合视图；连接后读真实仓库。
-- **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒四个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题并发测试推送。都不需要 Git 命令。
+- **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒四个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题。都不需要 Git 命令。
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
 - **提醒**：私有数据仓库里的 GitHub Actions 每天北京时间 08:00 读取未完成任务，通过 ntfy 推送到手机；当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题、发测试推送；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
 - **交互**：任务勾选 / 新增、晚间明日计划、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 同步、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；设置面板包含 GitHub / Zotero / AI / 提醒。
