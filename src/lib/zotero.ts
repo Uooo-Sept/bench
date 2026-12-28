@@ -67,7 +67,7 @@ export function describeZoteroError(error: unknown) {
       }
       return 'Zotero 拒绝了 User ID。请确认填的是 zotero.org/settings/keys 页面顶部那串数字，不是用户名或 group ID。'
     }
-    if (error.status === 403) return 'Zotero API Key 无效，或没有读取该文献库的权限。'
+    if (error.status === 403) return 'Zotero API Key 无效，或这个 Key 没有读取个人库的权限。请到 zotero.org/settings/keys 新建 private key，在 Library access 中勾选 Read，保存后复制创建时显示的完整 API Key（不是列表里的 Key ID）。'
     if (error.status === 404) return '找不到这个 User ID。请确认填的是数字 User ID，并确认它属于你的 Zotero 账号。'
     if (error.status === 429) return 'Zotero 请求过于频繁，请稍后再试。'
     return `Zotero 返回 ${error.status}：${error.message}`

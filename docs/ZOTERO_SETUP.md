@@ -47,7 +47,17 @@ BENCH 会从 Zotero 条目的标签推断阅读状态：
 
 其他非状态的第一个标签会显示为条目的主题标签。你可以直接沿用 Zotero 里已有的标签习惯。
 
-## 5. 取消连接
+## 5. 常见问题：提示 API Key 无效
+
+先确认三件事：
+
+1. **User ID 是纯数字**：在 <https://www.zotero.org/settings/keys> 页面顶部复制；不是用户名、邮箱或 group ID。
+2. **Key 有 Read 权限**：新建 private key 时，勾选 `Allow library access`，并选择 `Read`；保存。
+3. **复制完整 API Key**：创建成功时页面只显示一次那串完整 key。不要复制列表里的 `Key ID`，那是另一串短标识。如果当时没复制完整 key，直接新建一个。
+
+另外，桌面端必须先登录 Zotero 并同步一次；否则 API 能连上，但库里没有你的条目。
+
+## 6. 取消连接
 
 在连接面板的 Zotero 标签里点「断开」。Zotero 里的数据不受影响。
 

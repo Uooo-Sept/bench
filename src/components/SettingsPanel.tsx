@@ -468,7 +468,7 @@ function ZoteroForm({
 
         <div className="settings__permissions">
           <LibraryBig size={14} strokeWidth={1.7} aria-hidden="true" />
-          <span>Library access：Read-only。不需要 Zotero 文件存储权限。</span>
+          <span>创建 Key 时勾选 Allow library access → Read；不需要 Zotero 文件存储权限。</span>
         </div>
 
         {error ? <p className="settings__error">{error}</p> : null}
