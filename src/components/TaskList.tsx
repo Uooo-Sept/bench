@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Plus } from 'lucide-react'
+import { Check, Moon, Plus } from 'lucide-react'
 import type { TaskItem } from '../data/demo'
 
 type TaskListProps = {
   tasks: TaskItem[]
   onToggle: (id: string) => void
   onAdd: (title: string) => void
+  onPlanTomorrow: () => void
 }
 
-export function TaskList({ tasks, onToggle, onAdd }: TaskListProps) {
+export function TaskList({ tasks, onToggle, onAdd, onPlanTomorrow }: TaskListProps) {
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -41,10 +42,20 @@ export function TaskList({ tasks, onToggle, onAdd }: TaskListProps) {
           <h2 id="next-heading">下一步</h2>
           <span className="count">{String(openCount).padStart(2, '0')}</span>
         </div>
-        <button className="text-button" type="button" onClick={() => setAdding(true)}>
-          <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
-          新任务
-        </button>
+        <div className="task-actions">
+          <button
+            className="text-button"
+            type="button"
+            onClick={onPlanTomorrow}
+          >
+            <Moon size={14} strokeWidth={1.7} aria-hidden="true" />
+            今晚列明天
+          </button>
+          <button className="text-button" type="button" onClick={() => setAdding(true)}>
+            <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
+            新任务
+          </button>
+        </div>
       </header>
 
       <div className="task-list">

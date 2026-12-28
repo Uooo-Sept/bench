@@ -84,7 +84,7 @@ export function TopBar({
             className="settings-trigger"
             type="button"
             onClick={onOpenSettings}
-            aria-label={connection.tone === 'demo' ? '设置数据源与 AI' : '数据源与 AI 设置'}
+            aria-label="BENCH 设置与提醒"
           >
             <Settings size={16} strokeWidth={1.7} aria-hidden="true" />
             {connection.tone !== 'demo' ? (

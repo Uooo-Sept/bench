@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ExternalLink, Github, KeyRound, LibraryBig, Lock, Sparkles, X } from 'lucide-react'
+import { Bell, ExternalLink, Github, KeyRound, LibraryBig, Lock, Sparkles, X } from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import type { SyncStatus } from '../hooks/useGitHubTasks'
 import type { ZoteroStatus } from '../hooks/useZoteroItems'
@@ -13,6 +13,12 @@ import {
   describeAIError,
   type AIConfig,
 } from '../lib/ai'
+import {
+  generateNtfyTopic,
+  ntfyTopicUrl,
+  sendNtfyTest,
+  type NotificationConfig,
+} from '../lib/notifications'
 
 type SettingsPanelProps = {
   open: boolean
@@ -30,11 +36,14 @@ type SettingsPanelProps = {
   aiConfig: AIConfig | null
   onSaveAI: (config: AIConfig) => Promise<void>
   onClearAI: () => void
+  notificationConfig: NotificationConfig
+  notificationError: string | null
+  onSaveNotification: (config: NotificationConfig) => Promise<void>
   activeTab: SettingsTab
   onTabChange: (tab: SettingsTab) => void
 }
 
-export type SettingsTab = 'github' | 'zotero' | 'ai'
+export type SettingsTab = 'github' | 'zotero' | 'ai' | 'reminder'
 type Tone = 'ok' | 'error' | 'demo' | 'busy'
 
 const githubStatusText: Record<SyncStatus, string> = {
@@ -80,6 +89,9 @@ export function SettingsPanel(props: SettingsPanelProps) {
     aiConfig,
     onSaveAI,
     onClearAI,
+    notificationConfig,
+    notificationError,
+    onSaveNotification,
     activeTab,
     onTabChange,
   } = props
@@ -141,15 +153,15 @@ export function SettingsPanel(props: SettingsPanelProps) {
         <div className="settings">
           <header className="settings__head">
             <div>
-              <p className="eyebrow">DATA SOURCES / AI</p>
-              <h2 id="settings-title">连接</h2>
+              <p className="eyebrow">SOURCES / AI / REMINDER</p>
+              <h2 id="settings-title">设置</h2>
             </div>
             <button className="settings__close" type="button" onClick={onClose} aria-label="关闭设置">
               <X size={18} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </header>
 
-          <div className="settings__tabs" role="tablist" aria-label="数据源与 AI">
+          <div className="settings__tabs" role="tablist" aria-label="数据源、AI 与提醒">
             <button
               id="settings-tab-github"
               type="button"
@@ -201,6 +213,23 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 ) : null}
               </span>
             </button>
+            <button
+              id="settings-tab-reminder"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'reminder'}
+              aria-controls="settings-reminder"
+              className={`settings__tab${activeTab === 'reminder' ? ' is-active' : ''}`}
+              onClick={() => onTabChange('reminder')}
+            >
+              <Bell size={15} strokeWidth={1.7} aria-hidden="true" />
+              提醒
+              <span>
+                {notificationConfig.enabled && notificationConfig.ntfyTopic ? (
+                  <span className="status-dot" data-tone="ok" aria-hidden="true" />
+                ) : null}
+              </span>
+            </button>
           </div>
 
           {activeTab === 'github' ? (
@@ -231,7 +260,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 onClose()
               }}
             />
-          ) : (
+          ) : activeTab === 'ai' ? (
             <AIForm
               role="tabpanel"
               id="settings-ai"
@@ -242,6 +271,16 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 onClearAI()
                 onClose()
               }}
+            />
+          ) : (
+            <ReminderForm
+              role="tabpanel"
+              id="settings-reminder"
+              aria-labelledby="settings-tab-reminder"
+              config={notificationConfig}
+              githubConnected={Boolean(githubConfig)}
+              error={notificationError}
+              onSave={onSaveNotification}
             />
           )}
         </div>
@@ -631,6 +670,216 @@ function AIForm({
         <span>
           <Lock size={12} strokeWidth={1.7} aria-hidden="true" />
           API Key 仅存于此浏览器
+        </span>
+      </footer>
+    </section>
+  )
+}
+
+type ReminderFormProps = {
+  role: 'tabpanel'
+  id: string
+  'aria-labelledby': string
+  config: NotificationConfig
+  githubConnected: boolean
+  error: string | null
+  onSave: (config: NotificationConfig) => Promise<void>
+}
+
+function ReminderForm({
+  role,
+  id,
+  'aria-labelledby': ariaLabelledBy,
+  config,
+  githubConnected,
+  error: remoteError,
+  onSave,
+}: ReminderFormProps) {
+  const [enabled, setEnabled] = useState(config.enabled)
+  const [topic, setTopic] = useState(config.ntfyTopic)
+  const [busy, setBusy] = useState(false)
+  const [testBusy, setTestBusy] = useState(false)
+  const [localError, setLocalError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    setEnabled(config.enabled)
+    setTopic(config.ntfyTopic)
+  }, [config])
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setLocalError(null)
+    setNotice(null)
+    const clean = topic.trim()
+    if (enabled && !clean) {
+      setLocalError('启用提醒需要一个 ntfy 主题。可以点“生成随机主题”。')
+      return
+    }
+    if (!githubConnected) {
+      setLocalError('请先连接 GitHub 私有数据仓库；提醒由仓库里的 GitHub Actions 发送。')
+      return
+    }
+
+    setBusy(true)
+    try {
+      await onSave({
+        ...config,
+        enabled,
+        ntfyTopic: clean,
+      })
+      setNotice('已保存到私有数据仓库。')
+    } catch (err) {
+      setLocalError(describeGitHubError(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const test = async () => {
+    setLocalError(null)
+    setNotice(null)
+    setTestBusy(true)
+    try {
+      await sendNtfyTest(topic)
+      setNotice('测试推送已发送。手机 ntfy 应收到 BENCH Test。')
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : '测试推送失败')
+    } finally {
+      setTestBusy(false)
+    }
+  }
+
+  const cleanTopic = topic.trim()
+  const isReady = Boolean(config.enabled && config.ntfyTopic)
+  const statusText = !githubConnected
+    ? '未连接 GitHub · 提醒不会发送'
+    : !config.enabled
+      ? '提醒已关闭'
+      : config.ntfyTopic
+        ? '已保存 · 每天 08:00 Asia/Shanghai'
+        : '未设置主题'
+
+  return (
+    <section className="settings__body" role={role} id={id} aria-labelledby={ariaLabelledBy}>
+      <p className="settings__lede">
+        前一天晚上把第二天的待办加进 BENCH；私有数据仓库里的 GitHub Actions 会在第二天
+        08:00 读取未完成任务，推送到手机 ntfy。
+      </p>
+
+      <form className="settings__form" onSubmit={submit}>
+        <label className="settings__toggle">
+          <span>启用每日早间提醒</span>
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(event) => setEnabled(event.target.checked)}
+            aria-label="启用每日早间提醒"
+          />
+        </label>
+
+        <label className="settings__field">
+          <span className="settings__label">
+            ntfy 主题 <span>随机长字符串更有私密性</span>
+          </span>
+          <div className="settings__topic-row">
+            <input
+              value={topic}
+              onChange={(event) => setTopic(event.target.value)}
+              placeholder="bench-…"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <button
+              className="experiment-file-button"
+              type="button"
+              onClick={() => {
+                setTopic(generateNtfyTopic())
+                setNotice(null)
+                setLocalError(null)
+              }}
+            >
+              生成随机主题
+            </button>
+          </div>
+        </label>
+
+        {cleanTopic ? (
+          <p className="settings__topic-link-row">
+            <a
+              className="settings__topic-link"
+              href={ntfyTopicUrl(cleanTopic)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              打开 ntfy 主题页
+              <ExternalLink size={12} strokeWidth={1.7} aria-hidden="true" />
+            </a>
+            <span>修改主题后，手机 ntfy 需要重新订阅。</span>
+          </p>
+        ) : null}
+
+        <div className="settings__permissions">
+          <Bell size={14} strokeWidth={1.7} aria-hidden="true" />
+          <span>
+            提醒时间目前固定为北京时间 08:00。GitHub Actions 定时任务可能晚几分钟到达。
+            没有未完成任务时不会推送。
+          </span>
+        </div>
+
+        {remoteError ? <p className="settings__error">{remoteError}</p> : null}
+        {!githubConnected ? (
+          <p className="settings__error">
+            需要连接 GitHub 私有数据仓库后，提醒才会真正发送。
+          </p>
+        ) : null}
+        {localError ? <p className="settings__error">{localError}</p> : null}
+        {notice ? (
+          <p className="settings__hint" role="status">
+            {notice}
+          </p>
+        ) : null}
+
+        <div className="settings__actions">
+          <button
+            className="settings__primary"
+            type="submit"
+            disabled={busy || !githubConnected}
+          >
+            <span
+              className="status-dot status-dot--button"
+              data-tone={isReady ? 'ok' : 'demo'}
+            />
+            {busy ? '保存中…' : '保存提醒设置'}
+          </button>
+          <button
+            className="settings__secondary"
+            type="button"
+            onClick={() => void test()}
+            disabled={testBusy || !cleanTopic}
+          >
+            {testBusy ? '发送中…' : '发送测试'}
+          </button>
+          <span className="settings__status">
+            <span className="status-dot" data-tone={isReady ? 'ok' : 'demo'} />
+            {statusText}
+          </span>
+        </div>
+      </form>
+
+      <footer className="settings__foot">
+        <a
+          className="settings__token-link"
+          href="https://ntfy.sh"
+          target="_blank"
+          rel="noreferrer"
+        >
+          打开 ntfy
+          <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
+        </a>
+        <span>
+          <Lock size={12} strokeWidth={1.7} aria-hidden="true" />
+          主题保存在私有数据仓库
         </span>
       </footer>
     </section>

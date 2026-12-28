@@ -31,6 +31,7 @@ import { useGitHubActivity } from './hooks/useGitHubActivity'
 import { useGitHubPresentations } from './hooks/useGitHubPresentations'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
+import { useNotificationSettings } from './hooks/useNotificationSettings'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { useStoredState } from './hooks/useStoredState'
 import { useTheme } from './hooks/useTheme'
@@ -59,12 +60,23 @@ function stamp() {
   return new Date().toISOString()
 }
 
-function makeTask(title: string): TaskItem {
+function makeTask(
+  title: string,
+  overrides?: Partial<Pick<TaskItem, 'tag' | 'due'>>,
+): TaskItem {
   const id =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
       ? crypto.randomUUID()
       : `task-${Date.now()}`
-  return { id, title, tag: '收件箱', due: '今天', done: false, updatedAt: stamp() }
+  return {
+    id,
+    title,
+    tag: '收件箱',
+    due: '今天',
+    done: false,
+    updatedAt: stamp(),
+    ...overrides,
+  }
 }
 
 export default function App() {
@@ -108,6 +120,11 @@ export default function App() {
   const activity = useGitHubActivity(githubConfig, Boolean(githubConfig))
   const zotero = useZoteroItems(zoteroConfig)
   const { insights, saveInsights } = useAIInsights(githubConfig)
+  const {
+    settings: notificationSettings,
+    saveSettings: saveNotificationSettings,
+    error: notificationError,
+  } = useNotificationSettings(githubConfig)
   const { error: experimentSyncError } = useGitHubExperiments(
     githubConfig,
     experimentRuns,
@@ -178,6 +195,16 @@ export default function App() {
   const addTask = useCallback(
     (title: string) => {
       setTasks((current) => [...current, makeTask(title)])
+    },
+    [setTasks],
+  )
+
+  const addTomorrowTasks = useCallback(
+    (titles: string[], due: string) => {
+      setTasks((current) => [
+        ...current,
+        ...titles.map((title) => makeTask(title, { tag: '明日', due })),
+      ])
     },
     [setTasks],
   )
@@ -389,6 +416,7 @@ export default function App() {
                     feedItems={feedItems}
                     onToggleTask={toggleTask}
                     onAddTask={addTask}
+                    onAddTomorrowTasks={addTomorrowTasks}
                     aiBrief={brief}
                     aiBriefIsSample={briefIsSample}
                     aiConfigured={Boolean(aiConfig)}
@@ -480,6 +508,9 @@ export default function App() {
         aiConfig={aiConfig}
         onSaveAI={saveAI}
         onClearAI={clearAI}
+        notificationConfig={notificationSettings}
+        notificationError={notificationError}
+        onSaveNotification={saveNotificationSettings}
         activeTab={settingsTab}
         onTabChange={setSettingsTab}
       />

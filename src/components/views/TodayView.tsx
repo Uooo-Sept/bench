@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Bell, Sparkles } from 'lucide-react'
 import type { FeedItem, StageItem, TaskItem } from '../../data/demo'
 import { useClock } from '../../hooks/useClock'
@@ -6,6 +7,7 @@ import { AIActionButton } from '../AIActionButton'
 import { LatestFeed } from '../LatestFeed'
 import { StageRail } from '../StageRail'
 import { TaskList } from '../TaskList'
+import { TomorrowPlanEditor } from '../TomorrowPlanEditor'
 
 type TodayViewProps = {
   tasks: TaskItem[]
@@ -14,6 +16,7 @@ type TodayViewProps = {
   feedItems: FeedItem[]
   onToggleTask: (id: string) => void
   onAddTask: (title: string) => void
+  onAddTomorrowTasks: (titles: string[], due: string) => void
   aiBrief: string
   aiBriefIsSample: boolean
   aiConfigured: boolean
@@ -29,6 +32,7 @@ export function TodayView({
   feedItems,
   onToggleTask,
   onAddTask,
+  onAddTomorrowTasks,
   aiBrief,
   aiBriefIsSample,
   aiConfigured,
@@ -46,6 +50,7 @@ export function TodayView({
     .format(now)
     .replace(',', '')
     .toUpperCase()
+  const [planOpen, setPlanOpen] = useState(false)
   const openCount = tasks.filter((task) => !task.done).length
   const reminder = tasks.find((task) => task.urgent && !task.done)
 
@@ -95,11 +100,23 @@ export function TodayView({
       ) : null}
 
       <div className="today-grid">
-        <TaskList tasks={tasks} onToggle={onToggleTask} onAdd={onAddTask} />
+        <TaskList
+          tasks={tasks}
+          onToggle={onToggleTask}
+          onAdd={onAddTask}
+          onPlanTomorrow={() => setPlanOpen(true)}
+        />
         <LatestFeed items={feedItems} />
       </div>
 
       <StageRail stages={stages} phaseNumber={project.phaseNumber} phaseTotal={project.phaseTotal} />
+
+      {planOpen ? (
+        <TomorrowPlanEditor
+          onClose={() => setPlanOpen(false)}
+          onSave={onAddTomorrowTasks}
+        />
+      ) : null}
     </div>
   )
 }
