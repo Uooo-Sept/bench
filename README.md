@@ -14,7 +14,7 @@
 - **今日**：当日任务、提醒、可生成的 AI 摘要、最新动态、研究进度脊柱；最新动态在连接数据源后由真实数据生成。
 - **实验簿**：离线发酵运行记录；可新增 / 编辑运行、关联 CSV 文件名与大小、记录模型 / 阶段 / commit；连接 GitHub 后写入 `experiments.json`。μmax 曲线仍为示例。
 - **研究脊柱**：当前问题、模型版本、当前阶段可编辑；选择阶段后自动重算「完成 / 当前 / 未开始」；连接 GitHub 后写入 `research.json`。证据链接在连接后取真实实验 / GitHub / Zotero 最新条目，未连接时用示例。
-- **文献**：Zotero 最近入库的排版视图；连接后读取真实 Zotero 库（只读），未连接时为演示数据；预留「下一份手稿」入口。
+- **文献**：Zotero 最近入库的排版视图；连接后读取真实 Zotero 库（只读），有 DOI/URL 的条目标题可直接点击；未连接时为演示数据；预留「下一份手稿」入口。
 - **手稿**：为以后用 Word 写的论文预留的位置。
 - **GitHub**：Pull requests、Issues、最近提交的整合视图；连接后读真实仓库。
 - **数据源连接**：顶栏齿轮 → GitHub / Zotero / AI 三个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key。都不需要 Git 命令。

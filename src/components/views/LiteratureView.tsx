@@ -7,6 +7,14 @@ type LiteratureViewProps = {
   error?: string | null
 }
 
+function paperLink(paper: PaperItem) {
+  const doi = paper.doi?.trim()
+  if (doi) return /^https?:\/\//i.test(doi) ? doi : `https://doi.org/${doi}`
+  const url = paper.url?.trim()
+  if (url && /^https?:\/\//i.test(url)) return url
+  return null
+}
+
 export function LiteratureView({ items, loading, error }: LiteratureViewProps) {
   return (
     <div className="view view--literature">
@@ -32,7 +40,7 @@ export function LiteratureView({ items, loading, error }: LiteratureViewProps) {
         </div>
         {items.length ? (
           items.map((paper) => {
-            const href = paper.doi ? `https://doi.org/${paper.doi}` : paper.url
+            const href = paperLink(paper)
             return (
               <article className="paper-row" key={paper.id}>
                 <span className="paper-row__year">{paper.year}</span>
