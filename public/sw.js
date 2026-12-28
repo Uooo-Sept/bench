@@ -1,4 +1,4 @@
-const CACHE = 'bench-shell-v9'
+const CACHE = 'bench-shell-v10'
 const ROOT = new URL('./', self.location).href
 const SHELL = [
   ROOT,

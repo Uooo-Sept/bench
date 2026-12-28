@@ -5,6 +5,7 @@ import { MobileNav } from './components/MobileNav'
 import { Rail } from './components/Rail'
 import { Scene } from './components/Scene'
 import { SettingsPanel, type SettingsTab } from './components/SettingsPanel'
+import { ThemePanel } from './components/ThemePanel'
 import { TopBar } from './components/TopBar'
 import { ExperimentsView } from './components/views/ExperimentsView'
 import { GitHubView } from './components/views/GitHubView'
@@ -81,7 +82,7 @@ function makeTask(
 
 export default function App() {
   const { view, navigate } = useHashView()
-  const { theme, toggleTheme } = useTheme()
+  const { mode, palette, toggleTheme, setMode, setPalette } = useTheme()
   const [tasks, setTasks] = useStoredState<TaskItem[]>('bench.tasks.v1', initialTasks)
   const [githubConfig, setGithubConfig] = useStoredState<GitHubConfig | null>(
     'bench.github.v1',
@@ -106,6 +107,7 @@ export default function App() {
   )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [themePanelOpen, setThemePanelOpen] = useState(false)
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
     githubConfig ? 'github' : zoteroConfig ? 'zotero' : aiConfig ? 'ai' : 'github',
   )
@@ -384,7 +386,7 @@ export default function App() {
   return (
     <GlassProvider
       quality={isMobile ? 'medium' : 'high'}
-      overLight={theme === 'light'}
+      overLight={mode === 'light'}
       lensMapRasterScale={isMobile ? 0.22 : 0.32}
     >
       <Scene />
@@ -395,8 +397,9 @@ export default function App() {
           onSearch={() => setPaletteOpen(true)}
           onOpenSettings={() => setSettingsOpen(true)}
           connection={connection}
-          theme={theme}
+          theme={mode}
           onToggleTheme={toggleTheme}
+          onOpenTheme={() => setThemePanelOpen(true)}
         />
         <main className="stage-wrap">
           <GlassSurface
@@ -492,6 +495,15 @@ export default function App() {
         onClose={() => setPaletteOpen(false)}
         onNavigate={navigate}
       />
+      {themePanelOpen ? (
+        <ThemePanel
+          mode={mode}
+          palette={palette}
+          onModeChange={setMode}
+          onPaletteChange={setPalette}
+          onClose={() => setThemePanelOpen(false)}
+        />
+      ) : null}
       <SettingsPanel
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}

@@ -17,7 +17,11 @@
         try {
           const stored = localStorage.getItem('bench.theme.v1')
           const theme = stored === 'dark' ? 'dark' : 'light'
+          const palettes = ['aurora', 'haeckel', 'blueprint', 'paper', 'ember']
+          const storedPalette = localStorage.getItem('bench.palette.v1')
+          const palette = palettes.includes(storedPalette || '') ? storedPalette : 'aurora'
           document.documentElement.dataset.theme = theme
+          document.documentElement.dataset.palette = palette
           document.documentElement.style.colorScheme = theme
           const meta = document.querySelector('meta[name="theme-color"]')
           if (meta) meta.setAttribute('content', theme === 'dark' ? '#070b18' : '#e8f0ff')

@@ -5,12 +5,12 @@
 :root {
   color-scheme: light;
   --ink-rgb: 12, 32, 64;
-  --glass-rgb: 255, 255, 255;
-  --page-bg: #e8f0ff;
-  --ink: #0c2040;
+  --ink: rgb(var(--ink-rgb));
   --ink-2: rgba(var(--ink-rgb), 0.72);
   --ink-3: rgba(var(--ink-rgb), 0.5);
   --ink-4: rgba(var(--ink-rgb), 0.28);
+  --glass-rgb: 255, 255, 255;
+  --page-bg: #e8f0ff;
   --lime: #d7ff5d;
   --lime-deep: #b8e73e;
   --coral: #ff7f56;
@@ -23,6 +23,13 @@
   --backdrop-strong: rgba(2, 24, 21, 0.42);
   --hairline: rgba(var(--ink-rgb), 0.16);
   --hairline-soft: rgba(var(--ink-rgb), 0.085);
+  --scene-bg: radial-gradient(circle at 18% 18%, rgba(174, 211, 255, 0.95), transparent 38%), radial-gradient(circle at 82% 16%, rgba(230, 204, 255, 0.9), transparent 42%), radial-gradient(circle at 55% 88%, rgba(255, 224, 246, 0.8), transparent 44%), linear-gradient(135deg, #dfeeff 0%, #f0e7ff 48%, #e4f5ff 100%);
+  --scene-art-opacity: 0.17;
+  --scene-art-filter: saturate(0.75) brightness(1.18) contrast(0.82);
+  --scene-art-blend: luminosity;
+  --scene-wash: linear-gradient(112deg, rgba(var(--glass-rgb), 0.36), rgba(198, 222, 255, 0.18) 38%, rgba(233, 215, 255, 0.25) 67%, rgba(var(--glass-rgb), 0.3)), radial-gradient(circle at 68% 22%, rgba(var(--glass-rgb), 0.4), transparent 38%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(var(--glass-rgb), 0.3) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(var(--glass-rgb), 0.28), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(54, 84, 148, 0.14) 100%);
   --font-ui: 'Montserrat Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'SFMono-Regular', Menlo, Consolas,
@@ -37,22 +44,161 @@
   --ink-rgb: 235, 243, 255;
   --glass-rgb: 190, 211, 255;
   --page-bg: #060a18;
-  --ink: #edf4ff;
-  --ink-2: rgba(var(--ink-rgb), 0.74);
-  --ink-3: rgba(var(--ink-rgb), 0.5);
-  --ink-4: rgba(var(--ink-rgb), 0.28);
   --lime: #d7ff5d;
   --lime-deep: #b8e73e;
   --coral: #ff9f7d;
   --coral-deep: #ffc1ac;
-  --button-bg: #d7ff5d;
-  --button-bg-hover: #c5f04a;
+  --button-bg: var(--lime);
+  --button-bg-hover: var(--lime-deep);
   --button-fg: #0b1a1d;
   --toggle-thumb: #0b1a1d;
   --backdrop: rgba(1, 4, 14, 0.7);
   --backdrop-strong: rgba(1, 4, 14, 0.8);
-  --hairline: rgba(190, 211, 255, 0.2);
-  --hairline-soft: rgba(190, 211, 255, 0.1);
+  --scene-bg: radial-gradient(circle at 18% 24%, rgba(49, 88, 166, 0.8), transparent 42%), radial-gradient(circle at 82% 16%, rgba(111, 75, 184, 0.55), transparent 46%), radial-gradient(circle at 55% 90%, rgba(26, 62, 126, 0.65), transparent 45%), linear-gradient(140deg, #050816 0%, #0b1228 52%, #0a1631 100%);
+  --scene-art-opacity: 0.23;
+  --scene-art-filter: saturate(0.6) brightness(0.42) contrast(1.05);
+  --scene-art-blend: screen;
+  --scene-wash: linear-gradient(118deg, rgba(2, 10, 28, 0.72), rgba(20, 42, 84, 0.25) 40%, rgba(74, 54, 126, 0.22) 68%, rgba(2, 8, 22, 0.55)), radial-gradient(circle at 70% 18%, rgba(88, 130, 255, 0.2), transparent 42%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(124, 168, 255, 0.12) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(150, 180, 255, 0.18), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 35%, rgba(1, 4, 14, 0.7) 100%);
+}
+
+/* Palette families. Mode is still handled by data-theme; these tune the
+   atmosphere, ink, accent and Haeckel treatment for each family. */
+:root[data-theme='light'][data-palette='haeckel'] {
+  --ink-rgb: 18, 45, 35;
+  --glass-rgb: 255, 255, 255;
+  --page-bg: #e4eadf;
+  --lime: #d7ff5d;
+  --lime-deep: #b8e73e;
+  --coral: #ff8b5f;
+  --coral-deep: #b7502f;
+  --scene-bg: radial-gradient(circle at 18% 18%, rgba(196, 231, 204, 0.95), transparent 42%), radial-gradient(circle at 82% 16%, rgba(255, 223, 184, 0.9), transparent 46%), radial-gradient(circle at 55% 88%, rgba(210, 236, 214, 0.8), transparent 44%), linear-gradient(135deg, #dce6d6 0%, #f1e4d3 52%, #dcebe0 100%);
+  --scene-art-opacity: 0.28;
+  --scene-art-filter: saturate(0.95) brightness(1.08) contrast(0.88);
+  --scene-art-blend: normal;
+  --scene-wash: linear-gradient(112deg, rgba(255, 255, 255, 0.34), rgba(193, 225, 205, 0.2) 38%, rgba(255, 214, 170, 0.2) 67%, rgba(255, 255, 255, 0.28)), radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.38), transparent 38%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 255, 255, 0.3), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(72, 104, 79, 0.18) 100%);
+}
+
+:root[data-theme='dark'][data-palette='haeckel'] {
+  --ink-rgb: 238, 245, 236;
+  --glass-rgb: 190, 220, 195;
+  --page-bg: #07130f;
+  --lime: #d7ff5d;
+  --lime-deep: #b8e73e;
+  --coral: #ffb07a;
+  --coral-deep: #ffd0b3;
+  --scene-bg: radial-gradient(circle at 18% 24%, rgba(44, 108, 82, 0.8), transparent 42%), radial-gradient(circle at 82% 16%, rgba(156, 104, 52, 0.5), transparent 46%), radial-gradient(circle at 55% 90%, rgba(22, 58, 44, 0.65), transparent 45%), linear-gradient(140deg, #04100c 0%, #0c2018 52%, #171a12 100%);
+  --scene-art-opacity: 0.36;
+  --scene-art-filter: saturate(0.8) brightness(0.48) contrast(1.02);
+  --scene-art-blend: normal;
+  --scene-wash: linear-gradient(118deg, rgba(2, 14, 10, 0.62), rgba(22, 52, 36, 0.24) 40%, rgba(92, 58, 32, 0.18) 68%, rgba(3, 12, 9, 0.55)), radial-gradient(circle at 70% 18%, rgba(88, 150, 110, 0.18), transparent 42%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(160, 220, 180, 0.1) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 206, 150, 0.12), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 35%, rgba(1, 8, 4, 0.7) 100%);
+}
+
+:root[data-theme='light'][data-palette='blueprint'] {
+  --ink-rgb: 12, 36, 55;
+  --glass-rgb: 255, 255, 255;
+  --page-bg: #e2eef6;
+  --lime: #7ee8ff;
+  --lime-deep: #50cfe8;
+  --coral: #ff8b66;
+  --coral-deep: #b64a2c;
+  --scene-bg: linear-gradient(rgba(21, 84, 125, 0.06) 1px, transparent 1px) 0 0 / 36px 36px, linear-gradient(90deg, rgba(21, 84, 125, 0.06) 1px, transparent 1px) 0 0 / 36px 36px, radial-gradient(circle at 80% 20%, rgba(151, 218, 255, 0.9), transparent 48%), linear-gradient(135deg, #dfeef7 0%, #eff8fc 55%, #d8e9f6 100%);
+  --scene-art-opacity: 0.07;
+  --scene-art-filter: grayscale(0.5) brightness(1.16) contrast(0.82);
+  --scene-art-blend: multiply;
+  --scene-wash: linear-gradient(112deg, rgba(255, 255, 255, 0.36), rgba(177, 221, 247, 0.18) 38%, rgba(207, 231, 255, 0.2) 67%, rgba(255, 255, 255, 0.28)), radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.42), transparent 38%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(255, 255, 255, 0.36) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 255, 255, 0.34), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(33, 79, 115, 0.16) 100%);
+}
+
+:root[data-theme='dark'][data-palette='blueprint'] {
+  --ink-rgb: 225, 243, 255;
+  --glass-rgb: 173, 207, 233;
+  --page-bg: #06121c;
+  --lime: #7ee8ff;
+  --lime-deep: #50cfe8;
+  --coral: #ff9f7d;
+  --coral-deep: #ffc1ac;
+  --scene-bg: linear-gradient(rgba(120, 197, 240, 0.06) 1px, transparent 1px) 0 0 / 36px 36px, linear-gradient(90deg, rgba(120, 197, 240, 0.06) 1px, transparent 1px) 0 0 / 36px 36px, radial-gradient(circle at 20% 25%, rgba(30, 96, 142, 0.8), transparent 42%), radial-gradient(circle at 82% 18%, rgba(39, 85, 147, 0.55), transparent 46%), linear-gradient(140deg, #04101a 0%, #081c29 55%, #0d2638 100%);
+  --scene-art-opacity: 0.1;
+  --scene-art-filter: grayscale(0.6) brightness(0.46) contrast(1.03);
+  --scene-art-blend: screen;
+  --scene-wash: linear-gradient(118deg, rgba(1, 8, 18, 0.7), rgba(15, 48, 72, 0.24) 40%, rgba(34, 77, 122, 0.22) 68%, rgba(1, 8, 16, 0.55)), radial-gradient(circle at 70% 18%, rgba(100, 190, 255, 0.18), transparent 42%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(110, 200, 255, 0.12) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(120, 200, 255, 0.16), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 35%, rgba(1, 6, 14, 0.72) 100%);
+}
+
+:root[data-theme='light'][data-palette='paper'] {
+  --ink-rgb: 40, 32, 22;
+  --glass-rgb: 255, 251, 242;
+  --page-bg: #ece1ca;
+  --lime: #f2c14e;
+  --lime-deep: #d7a435;
+  --coral: #c96b3f;
+  --coral-deep: #8f4527;
+  --scene-bg: radial-gradient(circle at 18% 18%, rgba(251, 239, 207, 0.96), transparent 48%), radial-gradient(circle at 82% 18%, rgba(232, 209, 164, 0.9), transparent 48%), radial-gradient(circle at 52% 90%, rgba(245, 231, 199, 0.7), transparent 46%), linear-gradient(135deg, #f1e6cf 0%, #f8f0df 55%, #eaddc4 100%);
+  --scene-art-opacity: 0.08;
+  --scene-art-filter: sepia(0.45) saturate(0.7) brightness(1.1) contrast(0.85);
+  --scene-art-blend: multiply;
+  --scene-wash: linear-gradient(112deg, rgba(255, 255, 255, 0.32), rgba(238, 220, 180, 0.18) 38%, rgba(230, 205, 155, 0.2) 67%, rgba(255, 255, 255, 0.24)), radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.36), transparent 38%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 255, 255, 0.3), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(110, 88, 55, 0.16) 100%);
+}
+
+:root[data-theme='dark'][data-palette='paper'] {
+  --ink-rgb: 240, 230, 210;
+  --glass-rgb: 180, 164, 138;
+  --page-bg: #17130f;
+  --lime: #f2c14e;
+  --lime-deep: #d7a435;
+  --coral: #ffab7a;
+  --coral-deep: #ffd0b0;
+  --scene-bg: radial-gradient(circle at 20% 25%, rgba(75, 60, 38, 0.8), transparent 42%), radial-gradient(circle at 82% 18%, rgba(60, 44, 30, 0.65), transparent 46%), radial-gradient(circle at 55% 90%, rgba(54, 42, 26, 0.55), transparent 45%), linear-gradient(140deg, #120e0a 0%, #1c1510 55%, #2a2116 100%);
+  --scene-art-opacity: 0.16;
+  --scene-art-filter: sepia(0.5) saturate(0.6) brightness(0.45) contrast(1.02);
+  --scene-art-blend: screen;
+  --scene-wash: linear-gradient(118deg, rgba(8, 5, 2, 0.7), rgba(42, 30, 18, 0.24) 40%, rgba(70, 50, 28, 0.22) 68%, rgba(6, 4, 2, 0.56)), radial-gradient(circle at 70% 18%, rgba(225, 180, 90, 0.16), transparent 42%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(255, 205, 120, 0.1) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 210, 140, 0.14), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 35%, rgba(3, 2, 1, 0.7) 100%);
+}
+
+:root[data-theme='light'][data-palette='ember'] {
+  --ink-rgb: 44, 26, 38;
+  --glass-rgb: 255, 255, 255;
+  --page-bg: #ffebe2;
+  --lime: #ffcf6e;
+  --lime-deep: #e6b54d;
+  --coral: #ff7f61;
+  --coral-deep: #b84a32;
+  --scene-bg: radial-gradient(circle at 18% 18%, rgba(255, 220, 184, 0.95), transparent 44%), radial-gradient(circle at 82% 16%, rgba(239, 198, 230, 0.9), transparent 46%), radial-gradient(circle at 55% 88%, rgba(213, 199, 255, 0.78), transparent 44%), linear-gradient(135deg, #ffe8da 0%, #f6ddec 52%, #eadcff 100%);
+  --scene-art-opacity: 0.12;
+  --scene-art-filter: saturate(1.05) brightness(1.12) contrast(0.85);
+  --scene-art-blend: luminosity;
+  --scene-wash: linear-gradient(112deg, rgba(255, 255, 255, 0.32), rgba(255, 207, 190, 0.18) 38%, rgba(233, 205, 255, 0.22) 67%, rgba(255, 255, 255, 0.26)), radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.38), transparent 38%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 255, 255, 0.3), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(135, 75, 100, 0.16) 100%);
+}
+
+:root[data-theme='dark'][data-palette='ember'] {
+  --ink-rgb: 250, 235, 245;
+  --glass-rgb: 215, 190, 225;
+  --page-bg: #100817;
+  --lime: #ffcf6e;
+  --lime-deep: #e6b54d;
+  --coral: #ff9a7a;
+  --coral-deep: #ffc1ac;
+  --scene-bg: radial-gradient(circle at 20% 25%, rgba(126, 54, 120, 0.7), transparent 42%), radial-gradient(circle at 82% 18%, rgba(173, 89, 55, 0.5), transparent 46%), radial-gradient(circle at 55% 88%, rgba(70, 60, 135, 0.55), transparent 45%), linear-gradient(140deg, #0b0612 0%, #1e1120 55%, #2c1721 100%);
+  --scene-art-opacity: 0.18;
+  --scene-art-filter: saturate(1.05) brightness(0.45) contrast(1.02);
+  --scene-art-blend: screen;
+  --scene-wash: linear-gradient(118deg, rgba(5, 2, 8, 0.7), rgba(57, 29, 59, 0.24) 40%, rgba(117, 61, 38, 0.2) 68%, rgba(4, 2, 6, 0.55)), radial-gradient(circle at 70% 18%, rgba(255, 170, 130, 0.16), transparent 42%);
+  --scene-light-image: linear-gradient(108deg, transparent 30%, rgba(255, 170, 120, 0.1) 45%, transparent 55%), radial-gradient(ellipse at 52% 12%, rgba(255, 180, 130, 0.14), transparent 45%);
+  --scene-vignette: radial-gradient(ellipse at center, transparent 35%, rgba(3, 1, 5, 0.7) 100%);
 }
 
 *,
@@ -115,11 +261,7 @@ a {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 18% 18%, rgba(174, 211, 255, 0.95), transparent 38%),
-    radial-gradient(circle at 82% 16%, rgba(230, 204, 255, 0.9), transparent 42%),
-    radial-gradient(circle at 55% 88%, rgba(255, 224, 246, 0.8), transparent 44%),
-    linear-gradient(135deg, #dfeeff 0%, #f0e7ff 48%, #e4f5ff 100%);
+  background: var(--scene-bg);
   transition: background 0.35s var(--ease);
 }
 
@@ -129,9 +271,9 @@ a {
   background-repeat: no-repeat;
   background-position: 50% 20%;
   background-size: cover;
-  opacity: 0.17;
-  filter: saturate(0.75) brightness(1.18) contrast(0.82);
-  mix-blend-mode: luminosity;
+  opacity: var(--scene-art-opacity);
+  filter: var(--scene-art-filter);
+  mix-blend-mode: var(--scene-art-blend);
   transform: scale(1.045);
   animation: scene-drift 36s ease-in-out infinite alternate;
   transition: opacity 0.35s var(--ease), filter 0.35s var(--ease);
@@ -141,18 +283,14 @@ a {
 .scene__wash {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(112deg, rgba(var(--glass-rgb), 0.36), rgba(198, 222, 255, 0.18) 38%, rgba(233, 215, 255, 0.25) 67%, rgba(var(--glass-rgb), 0.3)),
-    radial-gradient(circle at 68% 22%, rgba(var(--glass-rgb), 0.4), transparent 38%);
+  background: var(--scene-wash);
   transition: background 0.35s var(--ease);
 }
 
 .scene__light {
   position: absolute;
   inset: -20%;
-  background:
-    linear-gradient(108deg, transparent 30%, rgba(var(--glass-rgb), 0.3) 45%, transparent 55%),
-    radial-gradient(ellipse at 52% 12%, rgba(var(--glass-rgb), 0.28), transparent 45%);
+  background: var(--scene-light-image);
   filter: blur(46px);
   opacity: 0.82;
   animation: scene-light 22s ease-in-out infinite alternate;
@@ -162,38 +300,8 @@ a {
 .scene__vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at center, transparent 42%, rgba(54, 84, 148, 0.14) 100%);
+  background: var(--scene-vignette);
   transition: background 0.35s var(--ease);
-}
-
-:root[data-theme='dark'] .scene {
-  background:
-    radial-gradient(circle at 18% 24%, rgba(49, 88, 166, 0.8), transparent 42%),
-    radial-gradient(circle at 82% 16%, rgba(111, 75, 184, 0.55), transparent 46%),
-    radial-gradient(circle at 55% 90%, rgba(26, 62, 126, 0.65), transparent 45%),
-    linear-gradient(140deg, #050816 0%, #0b1228 52%, #0a1631 100%);
-}
-
-:root[data-theme='dark'] .scene__art {
-  opacity: 0.23;
-  filter: saturate(0.6) brightness(0.42) contrast(1.05);
-  mix-blend-mode: screen;
-}
-
-:root[data-theme='dark'] .scene__wash {
-  background:
-    linear-gradient(118deg, rgba(2, 10, 28, 0.72), rgba(20, 42, 84, 0.25) 40%, rgba(74, 54, 126, 0.22) 68%, rgba(2, 8, 22, 0.55)),
-    radial-gradient(circle at 70% 18%, rgba(88, 130, 255, 0.2), transparent 42%);
-}
-
-:root[data-theme='dark'] .scene__light {
-  background:
-    linear-gradient(108deg, transparent 30%, rgba(124, 168, 255, 0.12) 45%, transparent 55%),
-    radial-gradient(ellipse at 52% 12%, rgba(150, 180, 255, 0.18), transparent 45%);
-}
-
-:root[data-theme='dark'] .scene__vignette {
-  background: radial-gradient(ellipse at center, transparent 35%, rgba(1, 4, 14, 0.7) 100%);
 }
 
 @keyframes scene-drift {
@@ -4518,5 +4626,186 @@ kbd {
   .task-actions {
     justify-content: flex-start;
     gap: 11px;
+  }
+}
+
+/* =========================================================
+   Theme lab
+   ========================================================= */
+
+.theme-panel {
+  width: min(620px, 100%);
+}
+
+.theme-lab {
+  gap: 16px;
+}
+
+.theme-mode {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(var(--glass-rgb), 0.4);
+  border-radius: 999px;
+  background: rgba(var(--glass-rgb), 0.14);
+  box-shadow: inset 0 1px 0 rgba(var(--glass-rgb), 0.35);
+}
+
+.theme-mode__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.theme-mode__button:hover {
+  color: var(--ink);
+  background: rgba(var(--glass-rgb), 0.22);
+}
+
+.theme-mode__button.is-active {
+  color: var(--ink);
+  background: rgba(var(--glass-rgb), 0.56);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--glass-rgb), 0.8),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--hairline);
+}
+
+.theme-option {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 22px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 7px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-soft);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.theme-option:hover {
+  background: rgba(var(--glass-rgb), 0.2);
+}
+
+.theme-option.is-active {
+  background: rgba(var(--glass-rgb), 0.28);
+}
+
+.theme-option__swatch {
+  display: block;
+  width: 82px;
+  height: 48px;
+  border: 1px solid rgba(var(--glass-rgb), 0.62);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(var(--glass-rgb), 0.55),
+    0 8px 20px rgba(0, 20, 28, 0.12);
+}
+
+.theme-option__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.theme-option__family {
+  color: var(--ink-4);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.theme-option__name {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.theme-option__desc {
+  color: var(--ink-3);
+  font-size: 10px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.theme-option > svg {
+  justify-self: end;
+  color: var(--ink);
+}
+
+.theme-option__dot {
+  justify-self: end;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--ink-4);
+  border-radius: 50%;
+}
+
+.theme-lab__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.theme-lab__note svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+@media (max-width: 760px) {
+  .theme-mode {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .theme-mode__button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .theme-option {
+    grid-template-columns: 64px minmax(0, 1fr) 18px;
+    gap: 10px;
+    padding: 11px 4px;
+  }
+
+  .theme-option__swatch {
+    width: 64px;
+    height: 42px;
+  }
+
+  .theme-option__name {
+    font-size: 18px;
   }
 }

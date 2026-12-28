@@ -1,7 +1,7 @@
 # BENCH / 台面
 
 > 一个面向单人研究者的液态玻璃工作台。  
-> 当前为 **v0.8 可运行原型**，围绕「地衣芽孢杆菌 ecModel」项目定制。
+> 当前为 **v0.9 可运行原型**，围绕「地衣芽孢杆菌 ecModel」项目定制。
 >
 > 在线版：<https://uooo-sept.github.io/bench/>
 > 源码：<https://github.com/Uooo-Sept/bench>
@@ -20,14 +20,14 @@
 - **GitHub**：Pull requests、Issues、最近提交的整合视图；连接后读真实仓库。
 - **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒四个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题。都不需要 Git 命令。
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
-- **提醒**：私有数据仓库里的 GitHub Actions 每天北京时间 08:00 读取未完成任务，通过 ntfy 推送到手机；当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题、发测试推送；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
+- **提醒**：私有数据仓库里的 GitHub Actions 每天北京时间 08:00 读取未完成任务，通过 ntfy 推送到手机；当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
 - **交互**：任务勾选 / 新增、晚间明日计划、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 同步、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；设置面板包含 GitHub / Zotero / AI / 提醒。
 - **移动端**：PWA manifest、图标、Service Worker 壳；手机可先按网页方式使用。
 - **部署**：已通过 `.github/workflows/pages.yml` 上线到 GitHub Pages：<https://uooo-sept.github.io/bench/>。生产构建在 `/bench/` 子路径下验证通过，manifest 与 Service Worker 正常；离线重载可打开缓存壳。
 
 ![BENCH mobile](docs/preview-mobile.png)
 
-其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [组会 · 浅色](docs/preview-meetings-light.jpg) · [组会 · 深色](docs/preview-meetings-dark.jpg) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
+其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [组会 · 浅色](docs/preview-meetings-light.jpg) · [组会 · 深色](docs/preview-meetings-dark.jpg) · [主题实验台](docs/preview-theme-lab.jpg) · [手稿](docs/preview-manuscript.png) · [GitHub](docs/preview-github.png) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
 
 ## 当前边界
 
@@ -68,9 +68,9 @@ npm run preview
 ## 设计
 
 - **材质**：使用 [nico-glass-kit](https://github.com/more-nico/nico-glass-kit)，与当前 DeepSeek Harness 的 Nico 液态玻璃主题同源的玻璃材质；Chromium 下启用真实折射、边缘色散和 hover 弹性，Safari / Firefox 自动降级为普通 blur 玻璃。
-- **主题**：浅色为浅蓝—淡紫渐变，深色切换为午夜蓝；顶栏的月亮 / 太阳按钮在 0.35 秒内切换。玻璃面板用 `light-dark()`  tints 跟随模式，Haeckel 图案降为低对比纹理保留个人识别度。
-- **动效**：视图淡入、命令面板、右侧设置抽屉式入场、按钮 hover 与玻璃弹性跟随；没有照搬通用看板 / 决策卡片 / 周日历，避免大众化卡片墙。
-- **壁纸**：Ernst Haeckel《Discomedusae》(1904)，公有领域，来自 Wikimedia Commons。作为低对比纹理叠在浅蓝淡紫底色上，生物学图谱和菌株研究形成呼应。
+- **主题**：顶栏太阳 / 月亮按钮切换明暗，调色板按钮打开「主题实验台」。内置 5 套已调参数的主题家族，每套按浅色 / 深色命名：Aurora / Midnight、Haeckel / Deep Forest、Blueprint / Engine Room、Paper Lab / Ink、Ember / Afterglow。它们调节背景（渐变或蓝图网格）、Haeckel 纹理强度、墨色、强调色和表面高光；选择保存在当前浏览器。
+- **动效**：视图淡入、命令面板、右侧设置抽屉式入场、按钮 hover 与玻璃弹性跟随；主题切换会即时更新场景、墨色和强调色。没有照搬通用看板 / 决策卡片 / 周日历，避免大众化卡片墙。
+- **壁纸**：Ernst Haeckel《Discomedusae》(1904)，公有领域，来自 Wikimedia Commons。作为主题纹理叠在 5 套底色上，生物学图谱和菌株研究形成呼应。
 - **避免卡片墙**：只有大块玻璃面板作为「空间」，内容用连续列表、表格、时间链和一条研究脊柱组织；没有 KPI 圆环、没有图标宫格。
 - **界面少写说明**：以字段、编号、状态和动作说话。
 - **个性化**：当前问题、μmax 拟合阶段、离线发酵数据、Zotero、Word 手稿、Issues/PR 全部按你的实际工作流命名。
@@ -118,6 +118,7 @@ OpenAI-compatible AI API（DeepSeek / 本地模型）<── 按需生成摘要�
 4. 按 [docs/SYNCTHING_SETUP.md](docs/SYNCTHING_SETUP.md) 在两台电脑上配置 Syncthing CSV 目录。
 5. 等以上接入并确认后，进入发酵罐在线接入与数字孪生；周报自动定时生成也可补上。
 6. 下一步补：JCR/IF 导入与文献对比、组会文件跨设备同步。
+7. 主题目前有 5 套；想改某套的纹理、强调色或表面光感，直接告诉我参数方向，我会继续调。
 
 ## 目录
 
