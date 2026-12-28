@@ -63,6 +63,10 @@ export type PaperItem = {
   meta: string
   tag: string
   status: '待读' | '在读' | '已读' | '未标记'
+  doi?: string
+  url?: string
+  journal?: string
+  issn?: string
 }
 
 export type GitHubItem = {

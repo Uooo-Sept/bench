@@ -1,4 +1,4 @@
-import { ArrowUpRight, PenLine } from 'lucide-react'
+import { ArrowUpRight, ExternalLink, PenLine } from 'lucide-react'
 import type { PaperItem } from '../../data/demo'
 
 type LiteratureViewProps = {
@@ -31,19 +31,38 @@ export function LiteratureView({ items, loading, error }: LiteratureViewProps) {
           <span>状态</span>
         </div>
         {items.length ? (
-          items.map((paper) => (
-            <article className="paper-row" key={paper.id}>
-              <span className="paper-row__year">{paper.year}</span>
-              <div className="paper-row__title-wrap">
-                <h2 className="paper-row__title">{paper.title}</h2>
-                <p className="paper-row__meta">{paper.meta}</p>
-              </div>
-              <span className="tag">{paper.tag}</span>
-              <span className="read-state" data-status={paper.status}>
-                {paper.status}
-              </span>
-            </article>
-          ))
+          items.map((paper) => {
+            const href = paper.doi ? `https://doi.org/${paper.doi}` : paper.url
+            return (
+              <article className="paper-row" key={paper.id}>
+                <span className="paper-row__year">{paper.year}</span>
+                <div className="paper-row__title-wrap">
+                  {href ? (
+                    <h2 className="paper-row__title">
+                      <a
+                        className="paper-row__link"
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {paper.title}
+                        <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
+                      </a>
+                    </h2>
+                  ) : (
+                    <h2 className="paper-row__title">{paper.title}</h2>
+                  )}
+                  <p className="paper-row__meta">
+                    {[paper.journal, paper.meta].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <span className="tag">{paper.tag}</span>
+                <span className="read-state" data-status={paper.status}>
+                  {paper.status}
+                </span>
+              </article>
+            )
+          })
         ) : (
           <p className="library-empty">还没有文献。先在 Zotero 里添加条目，再同步过来。</p>
         )}

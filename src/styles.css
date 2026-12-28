@@ -3822,3 +3822,28 @@ kbd {
     font-size: 16px;
   }
 }
+
+/* Literature title links */
+.paper-row__link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s var(--ease);
+}
+
+.paper-row__link svg {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: -1px;
+  opacity: 0.32;
+  transition: opacity 0.2s var(--ease);
+}
+
+.paper-row__link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.paper-row__link:hover svg {
+  opacity: 0.85;
+}

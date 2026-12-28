@@ -28,6 +28,9 @@ type ZoteroItemData = {
   proceedingsTitle?: string
   bookTitle?: string
   publisher?: string
+  DOI?: string
+  url?: string
+  ISSN?: string
 }
 
 type ZoteroItem = {
@@ -113,6 +116,12 @@ function mapItem(item: ZoteroItem): PaperItem {
   const label = ITEM_TYPE_LABEL[data.itemType] ?? data.itemType
   const authors = namesOf(data)
   const firstThemeTag = tags.find((tag) => !isStatusTag(tag)) ?? label
+  const journal =
+    data.publicationTitle?.trim() ||
+    data.proceedingsTitle?.trim() ||
+    data.bookTitle?.trim() ||
+    data.publisher?.trim() ||
+    ''
 
   return {
     id: item.key,
@@ -122,6 +131,10 @@ function mapItem(item: ZoteroItem): PaperItem {
     meta: authors ? `${label} · ${authors}` : label,
     tag: firstThemeTag,
     status: statusOf(tags),
+    ...(data.DOI?.trim() ? { doi: data.DOI.trim() } : {}),
+    ...(data.url?.trim() ? { url: data.url.trim() } : {}),
+    ...(journal ? { journal } : {}),
+    ...(data.ISSN?.trim() ? { issn: data.ISSN.trim() } : {}),
   }
 }
 
