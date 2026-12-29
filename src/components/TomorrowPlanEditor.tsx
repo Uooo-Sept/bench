@@ -77,7 +77,7 @@ export function TomorrowPlanEditor({ onClose, onSave }: TomorrowPlanEditorProps)
           </header>
 
           <p className="settings__lede">
-            一行一件事。保存后会进入待办；明早北京时间 08:00 的 ntfy 推送会带上它们。
+            一行一件事。保存后会进入待办；接下来早晨 08:00 的 ntfy 推送会带上它们。
           </p>
 
           <form className="settings__form" onSubmit={submit}>

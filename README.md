@@ -20,7 +20,7 @@
 - **GitHub**：默认「发现」页按 stars 降序推荐三类项目（工作台 / 研究方向 / 研究效率），可切换类别、调节列表缩放、刷新并缓存 6 小时；切回「动态」可看 Pull requests、Issues 和最近提交。
 - **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒 / 主题五个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题。都不需要 Git 命令。
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
-- **提醒**：私有数据仓库里的 GitHub Actions 每天北京时间 08:00 读取未完成任务，通过 ntfy 推送到手机；当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
+- **提醒**：每次保存待办或提醒设置，BENCH 的 GitHub Actions 会把接下来三个早晨 08:00 的 ntfy 定时推送排好；任务完成或修改会替换队列，没有未完成任务时不排。当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
 - **交互**：任务勾选 / 新增、晚间明日计划、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 发现 / 动态、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；设置面板包含 GitHub / Zotero / AI / 提醒；顶栏可收起左侧栏。
 - **移动端**：PWA manifest、图标、Service Worker 壳；手机可先按网页方式使用。
 - **部署**：已通过 `.github/workflows/pages.yml` 上线到 GitHub Pages：<https://uooo-sept.github.io/bench/>。生产构建在 `/bench/` 子路径下验证通过，manifest 与 Service Worker 正常；离线重载可打开缓存壳。
@@ -39,10 +39,10 @@
 - AI：今日摘要与周报是**按需生成**，不是自动定时任务。未配置模型时显示示例；生成时会把任务、GitHub 动态、实验元数据、Zotero 元数据和当前研究阶段发给所填 Endpoint，不上传 PDF 或 CSV。有 GitHub 连接时结果写入 `insights.json`，否则只保存在本机浏览器。组会反馈与周报一样按需生成，会把当前工作台上下文和 PPT 幻灯片文字发给 Endpoint；只上传文字，不上传 PPTX。
 - 原始 CSV：不进入 GitHub。实验簿支持记录 CSV 文件名 / 大小，并可选择本机文件；CSV 本体仍由 Syncthing 在两台电脑间同步，需按指南配置。μmax 曲线仍为示例数据。
 - 组会文件：PPTX 原始二进制只保存在上传它的浏览器 IndexedDB 中；幻灯片文字、标题、日期、版本、反馈写入 `presentations.json`。换浏览器 / 手机看不到原文件，但能读到记录和反馈；跨设备原文件同步仍待办。
-- 提醒：ntfy workflow 位于私有仓库 `.github/workflows/remind.yml`；主题与开关在 `notifications.json`，界面在「设置 → 提醒」。当前提醒时间固定为 08:00 Asia/Shanghai；GitHub Actions 定时任务可能有几分钟延迟。
+- 提醒：ntfy workflow 位于私有仓库 `.github/workflows/remind.yml`；主题与开关在 `notifications.json`，界面在「设置 → 提醒」。它由 `tasks.json` / `notifications.json` 的 push 触发，把未来 3 个早晨 08:00 的推送预排到 ntfy（ntfy 服务端定时），任务变化会替换整个队列；因此不再依赖 GitHub Actions cron。当前提醒时间固定为 08:00 Asia/Shanghai。连续 3 天没有保存任务时，定时队列不会自动向后延。
 - 双机同步：**真实任务**、**实验记录元数据**、**研究进度**与**组会元数据**已可通过私有 GitHub 仓库同步；示例任务与示例实验只留在本机。打开/刷新/切回页面会拉取仓库数据；任务与实验按 ID 合并，研究进度按更新时间取较新的一版。AI 结果写入 `insights.json` 并同步；Zotero 文献跟随 Zotero 账号；CSV 本体由 Syncthing 同步，需按指南配置。
 - 最新动态与研究证据：没有任何真实数据源时显示示例；连接后显示真实最新条目，缺失的来源以占位条目代替，不再混入演示数据。
-- GitHub Pages 与 `bench` 公开仓库、私有 `bench-data`、Zotero 与 AI 连接已实测；提醒 workflow 已发出一次成功的测试推送。
+- GitHub Pages 与 `bench` 公开仓库、私有 `bench-data`、Zotero 与 AI 连接已实测；提醒 workflow 已发出成功的测试推送，ntfy 定时排期也已验证。
 - 发酵罐在线监测 / 数字孪生：仅出现在研究阶段里，尚未进入界面功能。
 - 左下角状态会聚合显示：`本地原型 · DEMO` → `GitHub · 任务已同步` / `Zotero · 文献已同步` / `数据源 · 已连接` / 失败状态。
 - 文献影响因子、横向 / 纵向对比尚未加入；需要 JCR/IF 表后再做。
@@ -83,7 +83,7 @@ npm run preview
 
 ## 现在已接上的数据源与 AI
 
-连接入口：右上角齿轮，里面有 **GitHub**、**Zotero**、**AI**、**提醒** 四个标签。连接成功后右上角齿轮带一个状态点，左下角显示数据源状态；AI 结果在接入 GitHub 后写入 `insights.json`。
+连接入口：右上角齿轮，里面有 **GitHub**、**Zotero**、**AI**、**提醒**、**主题** 五个标签。连接成功后右上角齿轮带一个状态点，左下角显示数据源状态；AI 结果在接入 GitHub 后写入 `insights.json`。
 
 ![连接面板](docs/preview-settings.png)
 

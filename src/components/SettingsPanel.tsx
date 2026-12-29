@@ -771,7 +771,7 @@ function ReminderForm({
       return
     }
     if (!githubConnected) {
-      setLocalError('请先连接 GitHub 私有数据仓库；提醒由仓库里的 GitHub Actions 发送。')
+      setLocalError('请先连接 GitHub 私有数据仓库；提醒由 BENCH 的 GitHub Actions 排期发送。')
       return
     }
 
@@ -803,8 +803,8 @@ function ReminderForm({
   return (
     <section className="settings__body" role={role} id={id} aria-labelledby={ariaLabelledBy}>
       <p className="settings__lede">
-        前一天晚上把第二天的待办加进 BENCH；私有数据仓库里的 GitHub Actions 会在第二天
-        08:00 读取未完成任务，推送到手机 ntfy。
+        前一天晚上把第二天的待办加进 BENCH；任务或提醒设置变化时，BENCH 的 GitHub Actions 会把
+        接下来三个早晨 08:00 的推送排到 ntfy。再次修改任务会替换队列。
       </p>
 
       <form className="settings__form" onSubmit={submit}>
@@ -862,7 +862,7 @@ function ReminderForm({
         <div className="settings__permissions">
           <Bell size={14} strokeWidth={1.7} aria-hidden="true" />
           <span>
-            提醒时间目前固定为北京时间 08:00。GitHub Actions 定时任务可能晚几分钟到达。
+            提醒时间目前固定为北京时间 08:00。保存待办后会自动更新未来三个早晨的推送；
             没有未完成任务时不会推送。
           </span>
         </div>
