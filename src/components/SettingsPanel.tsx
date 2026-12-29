@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Bell, ExternalLink, Github, KeyRound, LibraryBig, Lock, Sparkles, X } from 'lucide-react'
+import {
+  Bell,
+  ExternalLink,
+  Github,
+  KeyRound,
+  LibraryBig,
+  Lock,
+  Palette,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { GlassSurface } from 'nico-glass-kit'
 import type { SyncStatus } from '../hooks/useGitHubTasks'
 import type { ZoteroStatus } from '../hooks/useZoteroItems'
@@ -18,6 +28,8 @@ import {
   ntfyTopicUrl,
   type NotificationConfig,
 } from '../lib/notifications'
+import type { PaletteId, ThemeMode } from '../lib/themes'
+import { ThemeChooser } from './ThemeChooser'
 
 type SettingsPanelProps = {
   open: boolean
@@ -38,11 +50,15 @@ type SettingsPanelProps = {
   notificationConfig: NotificationConfig
   notificationError: string | null
   onSaveNotification: (config: NotificationConfig) => Promise<void>
+  themeMode: ThemeMode
+  themePalette: PaletteId
+  onThemeModeChange: (mode: ThemeMode) => void
+  onThemePaletteChange: (palette: PaletteId) => void
   activeTab: SettingsTab
   onTabChange: (tab: SettingsTab) => void
 }
 
-export type SettingsTab = 'github' | 'zotero' | 'ai' | 'reminder'
+export type SettingsTab = 'github' | 'zotero' | 'ai' | 'reminder' | 'theme'
 type Tone = 'ok' | 'error' | 'demo' | 'busy'
 
 const githubStatusText: Record<SyncStatus, string> = {
@@ -91,6 +107,10 @@ export function SettingsPanel(props: SettingsPanelProps) {
     notificationConfig,
     notificationError,
     onSaveNotification,
+    themeMode,
+    themePalette,
+    onThemeModeChange,
+    onThemePaletteChange,
     activeTab,
     onTabChange,
   } = props
@@ -111,6 +131,16 @@ export function SettingsPanel(props: SettingsPanelProps) {
         .querySelector<HTMLInputElement>('.settings-panel .settings__field input')
         ?.focus()
     }, 60)
+    return () => window.clearTimeout(timer)
+  }, [open, activeTab])
+
+  useEffect(() => {
+    if (!open) return
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById(`settings-tab-${activeTab}`)
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }, 80)
     return () => window.clearTimeout(timer)
   }, [open, activeTab])
 
@@ -152,7 +182,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         <div className="settings">
           <header className="settings__head">
             <div>
-              <p className="eyebrow">SOURCES / AI / REMINDER</p>
+              <p className="eyebrow">SOURCES / AI / THEME</p>
               <h2 id="settings-title">设置</h2>
             </div>
             <button className="settings__close" type="button" onClick={onClose} aria-label="关闭设置">
@@ -160,7 +190,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
             </button>
           </header>
 
-          <div className="settings__tabs" role="tablist" aria-label="数据源、AI 与提醒">
+          <div className="settings__tabs" role="tablist" aria-label="数据源、AI、提醒与主题">
             <button
               id="settings-tab-github"
               type="button"
@@ -229,6 +259,18 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 ) : null}
               </span>
             </button>
+            <button
+              id="settings-tab-theme"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'theme'}
+              aria-controls="settings-theme"
+              className={`settings__tab${activeTab === 'theme' ? ' is-active' : ''}`}
+              onClick={() => onTabChange('theme')}
+            >
+              <Palette size={15} strokeWidth={1.7} aria-hidden="true" />
+              主题
+            </button>
           </div>
 
           {activeTab === 'github' ? (
@@ -271,7 +313,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 onClose()
               }}
             />
-          ) : (
+          ) : activeTab === 'reminder' ? (
             <ReminderForm
               role="tabpanel"
               id="settings-reminder"
@@ -281,6 +323,20 @@ export function SettingsPanel(props: SettingsPanelProps) {
               error={notificationError}
               onSave={onSaveNotification}
             />
+          ) : (
+            <section
+              className="settings__body"
+              role="tabpanel"
+              id="settings-theme"
+              aria-labelledby="settings-tab-theme"
+            >
+              <ThemeChooser
+                mode={themeMode}
+                palette={themePalette}
+                onModeChange={onThemeModeChange}
+                onPaletteChange={onThemePaletteChange}
+              />
+            </section>
           )}
         </div>
       </GlassSurface>

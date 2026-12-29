@@ -18,7 +18,7 @@
 - **组会**：上传 .pptx、解析幻灯片文字、记录标题 / 日期 / 版本 / 文件；原文件存当前浏览器 IndexedDB，元数据写入私有仓库 `presentations.json`；可调用 AI 生成改进反馈，也可根据工作台当前数据生成一份组会 PPTX 草稿。
 - **手稿**：为以后用 Word 写的论文预留的位置。
 - **GitHub**：默认「发现」页按 stars 降序推荐三类项目（工作台 / 研究方向 / 研究效率），可切换类别、调节列表缩放、刷新并缓存 6 小时；切回「动态」可看 Pull requests、Issues 和最近提交。
-- **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒四个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题。都不需要 Git 命令。
+- **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒 / 主题五个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题。都不需要 Git 命令。
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
 - **提醒**：私有数据仓库里的 GitHub Actions 每天北京时间 08:00 读取未完成任务，通过 ntfy 推送到手机；当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
 - **交互**：任务勾选 / 新增、晚间明日计划、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 发现 / 动态、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；设置面板包含 GitHub / Zotero / AI / 提醒；顶栏可收起左侧栏。
@@ -49,6 +49,11 @@
 - 液态玻璃的真实 SVG 折射只在 Chromium 开启；Safari / Firefox 会降级成普通 blur。浅色 / 深色主题在 WebKit 下已检查，Chromium 的高折射效果比低阶渲染更明显。
 - GitHub 发现页的数据来自 GitHub Search API，按 stars 降序；未连接 Token 时受匿名搜索限流影响，结果缓存 6 小时，点刷新会绕过缓存重新抓取。推荐是检索结果，不是人工审核过的项目清单。
 
+## 更新界面
+
+如果 Safari 或已安装的 PWA 还在显示旧版，打开
+<https://uooo-sept.github.io/bench/refresh.html>。它会清理应用缓存和 Service Worker，然后重新打开首页；本机的 GitHub / Zotero / AI 连接配置不会丢。
+
 ## 本地运行
 
 ```bash
@@ -69,7 +74,7 @@ npm run preview
 ## 设计
 
 - **材质**：使用 [nico-glass-kit](https://github.com/more-nico/nico-glass-kit)，与当前 DeepSeek Harness 的 Nico 液态玻璃主题同源的玻璃材质；Chromium 下启用真实折射、边缘色散和 hover 弹性，Safari / Firefox 自动降级为普通 blur 玻璃。
-- **主题**：顶栏太阳 / 月亮按钮切换明暗，调色板按钮打开「主题实验台」。内置 5 套已调参数的主题家族，每套按浅色 / 深色命名：Aurora / Midnight、Haeckel / Deep Forest、Blueprint / Engine Room、Paper Lab / Ink、Ember / Afterglow。它们调节背景（渐变或蓝图网格）、Haeckel 纹理强度、墨色、强调色和表面高光；选择保存在当前浏览器。
+- **主题**：顶栏太阳 / 月亮按钮切换明暗，调色板按钮打开「主题实验台」。内置 5 套已调参数的主题家族，每套按浅色 / 深色命名：Aurora / Midnight、Haeckel / Deep Forest、Blueprint / Engine Room、Paper Lab / Ink、Ember / Afterglow。它们调节背景（渐变或蓝图网格）、Haeckel 纹理强度、墨色、强调色和表面高光；选择保存在当前浏览器。入口有两个：顶栏调色板按钮和「设置 → 主题」。
 - **动效**：视图淡入、命令面板、右侧设置抽屉式入场、按钮 hover 与玻璃弹性跟随；主题切换会即时更新场景、墨色和强调色。没有照搬通用看板 / 决策卡片 / 周日历，避免大众化卡片墙。
 - **壁纸**：Ernst Haeckel《Discomedusae》(1904)，公有领域，来自 Wikimedia Commons。作为主题纹理叠在 5 套底色上，生物学图谱和菌株研究形成呼应。
 - **避免卡片墙**：只有大块玻璃面板作为「空间」，内容用连续列表、表格、时间链和一条研究脊柱组织；没有 KPI 圆环、没有图标宫格。

@@ -532,6 +532,10 @@ export default function App() {
         notificationConfig={notificationSettings}
         notificationError={notificationError}
         onSaveNotification={saveNotificationSettings}
+        themeMode={mode}
+        themePalette={palette}
+        onThemeModeChange={setMode}
+        onThemePaletteChange={setPalette}
         activeTab={settingsTab}
         onTabChange={setSettingsTab}
       />
