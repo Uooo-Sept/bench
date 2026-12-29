@@ -17,17 +17,17 @@
 - **文献**：Zotero 最近入库的排版视图；连接后读取真实 Zotero 库（只读），有 DOI/URL 的条目标题可直接点击；未连接时为演示数据；预留「下一份手稿」入口。
 - **组会**：上传 .pptx、解析幻灯片文字、记录标题 / 日期 / 版本 / 文件；原文件存当前浏览器 IndexedDB，元数据写入私有仓库 `presentations.json`；可调用 AI 生成改进反馈，也可根据工作台当前数据生成一份组会 PPTX 草稿。
 - **手稿**：为以后用 Word 写的论文预留的位置。
-- **GitHub**：默认「发现」页按 stars 降序推荐三类项目（工作台 / 研究方向 / 研究效率），可切换类别、调节列表缩放、刷新并缓存 6 小时；切回「动态」可看 Pull requests、Issues 和最近提交。
+- **GitHub**：默认「发现」页按 stars 降序推荐三类项目（工作台 / 研究方向 / 研究效率），**每类每天 5 个**；每个自然日首次打开重新抓取，可切换类别、调节列表缩放、刷新或展开「说明」；完整逻辑见 [docs/GITHUB_RECOMMENDATIONS.md](docs/GITHUB_RECOMMENDATIONS.md)。切回「动态」可看 Pull requests、Issues 和最近提交。
 - **设置**：顶栏齿轮 → GitHub / Zotero / AI / 提醒 / 主题五个标签。GitHub 填私有数据仓库、可选代码仓库、fine-grained token；任务读写到 `tasks.json`，实验记录读写到 `experiments.json`，研究进度读写到 `research.json`，组会记录读写到 `presentations.json`；Zotero 填用户 ID 与只读 API Key，读取最近 25 条文献；AI 填 Endpoint / Model / API Key；提醒标签可开关、改 ntfy 主题、生成随机主题。都不需要 Git 命令。
 - **周报**：AI 周报草稿；可按当前任务、GitHub 动态与 Zotero 文献生成，也可保存到同一私有仓库。
 - **提醒**：每次保存待办或提醒设置，BENCH 的 GitHub Actions 会把接下来三个早晨 08:00 的 ntfy 定时推送排好；任务完成或修改会替换队列，没有未完成任务时不排。当前主题为随机长字符串。设置 → 提醒里可以开关、改主题、生成随机主题；今日页的「今晚列明天」用于前一夜加清单。设置文件为 `notifications.json`。
-- **交互**：任务勾选 / 新增、晚间明日计划、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 发现 / 动态、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；设置面板包含 GitHub / Zotero / AI / 提醒；顶栏可收起左侧栏。
+- **交互**：任务勾选 / 新增、晚间明日计划、实验记录新增 / 编辑、研究进度编辑、组会记录 / PPT 反馈 / PPTX 草稿、GitHub 发现 / 动态、AI 摘要 / 周报生成、`⌘K` / `Ctrl K` 视图跳转、哈希路由、桌面与手机响应式；设置面板包含 GitHub / Zotero / AI / 提醒 / 主题；顶栏可收起左侧栏。
 - **移动端**：PWA manifest、图标、Service Worker 壳；手机可先按网页方式使用。
 - **部署**：已通过 `.github/workflows/pages.yml` 上线到 GitHub Pages：<https://uooo-sept.github.io/bench/>。生产构建在 `/bench/` 子路径下验证通过，manifest 与 Service Worker 正常；离线重载可打开缓存壳。
 
 ![BENCH mobile](docs/preview-mobile.png)
 
-其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [组会 · 浅色](docs/preview-meetings-light.jpg) · [组会 · 深色](docs/preview-meetings-dark.jpg) · [主题实验台](docs/preview-theme-lab.jpg) · [手稿](docs/preview-manuscript.png) · [GitHub 发现](docs/preview-github-discover.jpg) · [GitHub 动态](docs/preview-github.png) · [侧栏收起](docs/preview-rail-collapsed.jpg) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
+其他页面预览：[实验](docs/preview-experiments.png) · [研究](docs/preview-research.png) · [文献](docs/preview-literature.png) · [组会 · 浅色](docs/preview-meetings-light.jpg) · [组会 · 深色](docs/preview-meetings-dark.jpg) · [主题实验台](docs/preview-theme-lab.jpg) · [手稿](docs/preview-manuscript.png) · [GitHub 发现](docs/preview-github-discover.jpg) · [GitHub 推荐说明](docs/preview-github-guide.jpg) · [GitHub 动态](docs/preview-github.png) · [侧栏收起](docs/preview-rail-collapsed.jpg) · [周报](docs/preview-weekly.png) · [连接面板](docs/preview-settings.png) · [Zotero 标签](docs/preview-settings-zotero.png) · [AI 标签](docs/preview-settings-ai.png) · [实验记录表单](docs/preview-experiment-editor.png) · [研究进度编辑器](docs/preview-research-editor.png) · [自动生成的组会草稿封面](docs/preview-deck-cover.png)
 
 ## 当前边界
 
@@ -47,7 +47,7 @@
 - 左下角状态会聚合显示：`本地原型 · DEMO` → `GitHub · 任务已同步` / `Zotero · 文献已同步` / `数据源 · 已连接` / 失败状态。
 - 文献影响因子、横向 / 纵向对比尚未加入；需要 JCR/IF 表后再做。
 - 液态玻璃的真实 SVG 折射只在 Chromium 开启；Safari / Firefox 会降级成普通 blur。浅色 / 深色主题在 WebKit 下已检查，Chromium 的高折射效果比低阶渲染更明显。
-- GitHub 发现页的数据来自 GitHub Search API，按 stars 降序；未连接 Token 时受匿名搜索限流影响，结果缓存 6 小时，点刷新会绕过缓存重新抓取。推荐是检索结果，不是人工审核过的项目清单。
+- GitHub 发现页的数据来自 GitHub Search API，按 stars 降序，每个类别每天 5 个；每个自然日首次打开重新抓取，点刷新会绕过日缓存；未连接 Token 时受匿名搜索限流影响。推荐是检索结果，不是人工审核过的项目清单。完整说明见 [docs/GITHUB_RECOMMENDATIONS.md](docs/GITHUB_RECOMMENDATIONS.md)。
 
 ## 更新界面
 

@@ -474,6 +474,15 @@ function GitHubForm({
           创建 fine-grained token
           <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
         </a>
+        <a
+          className="settings__token-link"
+          href="https://github.com/Uooo-Sept/bench/blob/main/docs/GITHUB_RECOMMENDATIONS.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub 推荐说明
+          <ExternalLink size={13} strokeWidth={1.7} aria-hidden="true" />
+        </a>
         <span>
           <Lock size={12} strokeWidth={1.7} aria-hidden="true" />
           Token 仅存于此浏览器

@@ -52,6 +52,8 @@ export const DISCOVERY_CATEGORIES: DiscoveryCategoryMeta[] = [
   },
 ]
 
+export const RECOMMENDATIONS_PER_CATEGORY = 5
+
 export const EMPTY_DISCOVERY: DiscoveryData = {
   workbench: [],
   direction: [],
@@ -176,7 +178,7 @@ export async function fetchGitHubDiscovery(
         unique.set(item.id, toPick(item, category.id))
       }
       const picks = Array.from(unique.values()).sort((a, b) => b.stars - a.stars)
-      return [category.id, picks.slice(0, 6)] as const
+      return [category.id, picks.slice(0, RECOMMENDATIONS_PER_CATEGORY)] as const
     }),
   )
 

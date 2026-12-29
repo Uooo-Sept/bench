@@ -3569,6 +3569,7 @@ kbd {
 
 .settings__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -5187,5 +5188,74 @@ kbd {
 
   .repo-pick__desc {
     -webkit-line-clamp: 3;
+  }
+}
+
+.discover-guide {
+  margin-top: 14px;
+  padding: 14px 16px 15px;
+  border: 1px solid rgba(var(--glass-rgb), 0.32);
+  border-left: 2px solid var(--lime);
+  border-radius: 4px 18px 18px 4px;
+  background: rgba(var(--glass-rgb), 0.16);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.discover-guide__eyebrow {
+  margin: 0 0 6px;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.discover-guide__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.discover-guide p {
+  margin: 6px 0 0;
+}
+
+.discover-guide ul {
+  margin: 8px 0 0;
+  padding-left: 17px;
+}
+
+.discover-guide li {
+  margin: 3px 0;
+}
+
+.discover-guide strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.discover-guide__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+.discover-guide__link:hover {
+  border-bottom-color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .discover-guide {
+    padding: 12px 13px;
   }
 }

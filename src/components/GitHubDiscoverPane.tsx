@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
-import { ArrowUpRight, RefreshCw, Star } from 'lucide-react'
+import { ArrowUpRight, Info, RefreshCw, Star } from 'lucide-react'
 import { useStoredState } from '../hooks/useStoredState'
 import type { GitHubDiscoveryState } from '../hooks/useGitHubDiscovery'
 import {
   DISCOVERY_CATEGORIES,
+  RECOMMENDATIONS_PER_CATEGORY,
   formatStarCount,
   type DiscoveryCategory,
 } from '../lib/githubDiscover'
@@ -31,6 +33,7 @@ export function GitHubDiscoverPane({ discovery }: GitHubDiscoverPaneProps) {
     'workbench',
   )
   const [scale, setScale] = useStoredState<number>('bench.github.pickScale.v1', 100)
+  const [showGuide, setShowGuide] = useState(false)
 
   const activeCategory =
     DISCOVERY_CATEGORIES.find((item) => item.id === category) ??
@@ -73,6 +76,17 @@ export function GitHubDiscoverPane({ discovery }: GitHubDiscoverPaneProps) {
             <output>{safeScale}%</output>
           </label>
           <button
+            id="github-guide-toggle"
+            className="text-button"
+            type="button"
+            onClick={() => setShowGuide((current) => !current)}
+            aria-expanded={showGuide}
+            aria-controls="github-guide"
+          >
+            <Info size={13} strokeWidth={1.7} aria-hidden="true" />
+            说明
+          </button>
+          <button
             className="text-button"
             type="button"
             onClick={discovery.refresh}
@@ -92,10 +106,42 @@ export function GitHubDiscoverPane({ discovery }: GitHubDiscoverPaneProps) {
       <div className="discover-source">
         <span>{activeCategory.blurb}</span>
         <span>
-          GitHub Search · 按 stars 降序
+          GitHub Search · 每类每天 {RECOMMENDATIONS_PER_CATEGORY} 个 · 按 stars 降序
           {updated ? ` · 更新于 ${updated}` : ''}
         </span>
       </div>
+
+      {showGuide ? (
+        <aside className="discover-guide" id="github-guide" aria-label="GitHub 推荐说明">
+          <p className="discover-guide__eyebrow">ABOUT / RECOMMENDATIONS</p>
+          <p className="discover-guide__title">这个列表是什么</p>
+          <p>
+            GitHub Search 的公开仓库，按 stars 降序；每个类别每天保留前{' '}
+            {RECOMMENDATIONS_PER_CATEGORY} 个。每个自然日首次打开会重新抓取，手动刷新可提前更新。
+          </p>
+          <ul>
+            {DISCOVERY_CATEGORIES.map((item) => (
+              <li key={item.id}>
+                <strong>{item.label}</strong>：{item.blurb}
+              </li>
+            ))}
+          </ul>
+          <p>
+            stars 是热度，不等于项目质量；这是检索结果，不是人工审核。Bacillus licheniformis
+            专用仓库较少，研究方向会用 enzyme-constrained、genome-scale metabolic model
+            等关键词补足。
+          </p>
+          <a
+            className="discover-guide__link"
+            href="https://github.com/Uooo-Sept/bench/blob/main/docs/GITHUB_RECOMMENDATIONS.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            完整说明
+            <ArrowUpRight size={12} strokeWidth={1.7} aria-hidden="true" />
+          </a>
+        </aside>
+      ) : null}
 
       {discovery.error ? (
         <p className="github-notice">

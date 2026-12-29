@@ -6,12 +6,17 @@ import {
 } from '../lib/githubDiscover'
 import { describeGitHubError, type GitHubConfig } from '../lib/github'
 
-const CACHE_KEY = 'bench.github.discovery.v1'
-const CACHE_TTL = 6 * 60 * 60 * 1000
+const CACHE_KEY = 'bench.github.discovery.v2'
 
 type DiscoveryCache = {
   fetchedAt: number
+  day: string
   data: DiscoveryData
+}
+
+function localDayKey() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
 function readCache(): DiscoveryCache | null {
@@ -19,7 +24,7 @@ function readCache(): DiscoveryCache | null {
     const stored = window.localStorage.getItem(CACHE_KEY)
     if (!stored) return null
     const value = JSON.parse(stored) as DiscoveryCache
-    if (!value || typeof value.fetchedAt !== 'number' || !value.data) return null
+    if (!value || typeof value.fetchedAt !== 'number' || typeof value.day !== 'string' || !value.data) return null
     return value
   } catch {
     return null
@@ -61,7 +66,7 @@ export function useGitHubDiscovery(
         setData(cache.data)
         setUpdatedAt(cache.fetchedAt)
       }
-      if (!force && cache && Date.now() - cache.fetchedAt < CACHE_TTL) {
+      if (!force && cache && cache.day === localDayKey()) {
         setLoading(false)
         setError(null)
         return
@@ -75,7 +80,7 @@ export function useGitHubDiscovery(
         const fetchedAt = Date.now()
         setData(next)
         setUpdatedAt(fetchedAt)
-        writeCache({ fetchedAt, data: next })
+        writeCache({ fetchedAt, day: localDayKey(), data: next })
       } catch (err) {
         if (request !== requestRef.current) return
         setError(describeGitHubError(err))
