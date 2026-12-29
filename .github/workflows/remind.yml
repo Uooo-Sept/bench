@@ -4,7 +4,7 @@ on:
   schedule:
     # 08:00 Asia/Shanghai (UTC+8). The schedule lives in the public app repo;
     # the task data stays in the private bench-data repo.
-    - cron: "0 0 * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       test:
