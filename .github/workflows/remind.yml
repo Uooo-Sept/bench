@@ -1,0 +1,111 @@
+name: BENCH morning reminder
+
+on:
+  schedule:
+    # 08:00 Asia/Shanghai (UTC+8). The schedule lives in the public app repo;
+    # the task data stays in the private bench-data repo.
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test notification
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout private data
+        uses: actions/checkout@v4
+        with:
+          repository: Uooo-Sept/bench-data
+          ssh-key: ${{ secrets.BENCH_DATA_DEPLOY_KEY }}
+          path: data
+
+      - name: Send morning reminder to ntfy
+        working-directory: data
+        env:
+          TEST_MODE: ${{ inputs.test }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import pathlib
+          import urllib.parse
+          import urllib.request
+
+          def load_json(path, default):
+              file = pathlib.Path(path)
+              if not file.exists():
+                  return default
+              return json.loads(file.read_text(encoding="utf-8"))
+
+          test_mode = os.environ.get("TEST_MODE", "").lower() == "true"
+          config = load_json("notifications.json", {})
+          if not config.get("enabled") and not test_mode:
+              print("Reminders disabled")
+              raise SystemExit(0)
+
+          topic = str(config.get("ntfyTopic") or "").strip()
+          if not topic:
+              print("No ntfy topic configured")
+              raise SystemExit(0)
+
+          tasks = load_json("tasks.json", {}).get("tasks", [])
+          open_tasks = [
+              task for task in tasks
+              if isinstance(task, dict) and not task.get("done") and not task.get("deleted")
+          ]
+
+          now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
+          today = now.strftime("%Y-%m-%d")
+          if test_mode:
+              title = "BENCH Test"
+              lines = [
+                  f"BENCH 提醒通道测试成功 · {today}",
+                  "",
+                  "订阅已生效。明天北京时间 08:00 会推送未完成任务。",
+              ]
+              if open_tasks:
+                  lines += ["", f"当前有 {len(open_tasks)} 项未完成任务。"]
+          else:
+              if not open_tasks:
+                  print("No open tasks; skipping push")
+                  raise SystemExit(0)
+              title = "BENCH Today"
+              lines = [f"BENCH · {today} · {len(open_tasks)} 项待办", ""]
+              for task in open_tasks[:12]:
+                  task_title = str(task.get("title") or "未命名任务").strip()
+                  meta = " · ".join(
+                      part for part in [
+                          str(task.get("due") or "").strip(),
+                          str(task.get("tag") or "").strip(),
+                      ] if part
+                  )
+                  lines.append(f"• {task_title}" + (f"  [{meta}]" if meta else ""))
+              if len(open_tasks) > 12:
+                  lines.append(f"\n其余 {len(open_tasks) - 12} 项在 BENCH 查看")
+
+          body = "\n".join(lines).encode("utf-8")
+          url = "https://ntfy.sh/" + urllib.parse.quote(topic, safe="")
+          request = urllib.request.Request(
+              url,
+              data=body,
+              method="POST",
+              headers={
+                  "Title": title,
+                  "Tags": "memo",
+                  "Priority": "default",
+                  "Content-Type": "text/plain; charset=utf-8",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              print("Sent reminder", response.status)
+          PY
