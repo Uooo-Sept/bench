@@ -13,7 +13,7 @@ export function MobileNav({ view }: MobileNavProps) {
       as="nav"
       aria-label="主导航"
       className="mobile-nav-panel"
-      cornerRadius={28}
+      cornerRadius={24}
       optics={railOptics}
       elasticity={0.04}
       highlightIntensity={0.8}

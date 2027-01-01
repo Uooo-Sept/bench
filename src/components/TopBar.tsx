@@ -3,6 +3,8 @@ import {
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   Search,
   Settings,
   Sun,
@@ -24,6 +26,8 @@ type TopBarProps = {
   onOpenTheme: () => void
   railCollapsed: boolean
   onToggleRail: () => void
+  notebookCollapsed: boolean
+  onToggleNotebook: () => void
 }
 
 export function TopBar({
@@ -36,6 +40,8 @@ export function TopBar({
   onOpenTheme,
   railCollapsed,
   onToggleRail,
+  notebookCollapsed,
+  onToggleNotebook,
 }: TopBarProps) {
   const now = useClock()
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
@@ -51,7 +57,7 @@ export function TopBar({
     <GlassSurface
       as="header"
       className="topbar-panel"
-      cornerRadius={28}
+      cornerRadius={20}
       optics={topbarOptics}
       elasticity={0.05}
       highlightIntensity={0.8}
@@ -98,6 +104,20 @@ export function TopBar({
             <span className="topbar__time">{time}</span>
             <span className="topbar__date">{date}</span>
           </div>
+          <button
+            className="theme-trigger notebook-toggle"
+            type="button"
+            onClick={onToggleNotebook}
+            aria-label={notebookCollapsed ? '展开笔记' : '收起笔记'}
+            aria-expanded={!notebookCollapsed}
+            title={notebookCollapsed ? '展开笔记' : '收起笔记'}
+          >
+            {notebookCollapsed ? (
+              <PanelRightOpen size={16} strokeWidth={1.7} aria-hidden="true" />
+            ) : (
+              <PanelRightClose size={16} strokeWidth={1.7} aria-hidden="true" />
+            )}
+          </button>
           <button
             className="theme-trigger"
             type="button"

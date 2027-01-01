@@ -15,7 +15,7 @@ export function Rail({ view, connection }: RailProps) {
     <GlassSurface
       as="aside"
       className="rail-panel"
-      cornerRadius={32}
+      cornerRadius={24}
       optics={railOptics}
       elasticity={0.08}
       highlightIntensity={0.8}

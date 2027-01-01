@@ -1,7 +1,7 @@
 {
   "name": "bench",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "description": "BENCH — a liquid-glass personal research workbench.",
   "scripts": {
@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource-variable/montserrat": "^6.0.1",
+    "@fontsource-variable/newsreader": "^6.0.3",
     "jszip": "^3.10.2",
     "lucide-react": "^0.468.0",
     "nico-glass-kit": "^0.4.0",

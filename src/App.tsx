@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { GlassProvider, GlassSurface } from 'nico-glass-kit'
 import { CommandPalette } from './components/CommandPalette'
 import { MobileNav } from './components/MobileNav'
+import { NotebookPanel } from './components/NotebookPanel'
 import { Rail } from './components/Rail'
 import { Scene } from './components/Scene'
 import { SettingsPanel, type SettingsTab } from './components/SettingsPanel'
@@ -30,6 +31,7 @@ import { useGitHubExperiments } from './hooks/useGitHubExperiments'
 import { useGitHubResearch } from './hooks/useGitHubResearch'
 import { useGitHubActivity } from './hooks/useGitHubActivity'
 import { useGitHubDiscovery } from './hooks/useGitHubDiscovery'
+import { useGitHubNotebook } from './hooks/useGitHubNotebook'
 import { useGitHubPresentations } from './hooks/useGitHubPresentations'
 import { useGitHubTasks } from './hooks/useGitHubTasks'
 import { useHashView } from './hooks/useHashView'
@@ -54,6 +56,7 @@ import {
   verifyGitHub,
   type GitHubConfig,
 } from './lib/github'
+import { defaultNotebook, type NotebookData } from './lib/notebook'
 import { defaultResearch, deriveProject, type ResearchData } from './lib/research'
 import { verifyZotero, type ZoteroConfig } from './lib/zotero'
 import { viewMeta } from './navigation'
@@ -102,6 +105,10 @@ export default function App() {
     'bench.research.v1',
     defaultResearch,
   )
+  const [notebook, setNotebook] = useStoredState<NotebookData>(
+    'bench.notebook.v1',
+    defaultNotebook,
+  )
   const [presentations, setPresentations] = useStoredState<PresentationItem[]>(
     'bench.presentations.v1',
     [],
@@ -111,6 +118,10 @@ export default function App() {
   const [themePanelOpen, setThemePanelOpen] = useState(false)
   const [railCollapsed, setRailCollapsed] = useStoredState<boolean>(
     'bench.railCollapsed.v1',
+    false,
+  )
+  const [notebookCollapsed, setNotebookCollapsed] = useStoredState<boolean>(
+    'bench.notebookCollapsed.v1',
     false,
   )
   const [settingsTab, setSettingsTab] = useState<SettingsTab>(() =>
@@ -142,6 +153,11 @@ export default function App() {
     githubConfig,
     research,
     setResearch,
+  )
+  const { status: notebookStatus, error: notebookError } = useGitHubNotebook(
+    githubConfig,
+    notebook,
+    setNotebook,
   )
   const { error: presentationSyncError } = useGitHubPresentations(
     githubConfig,
@@ -396,7 +412,9 @@ export default function App() {
       lensMapRasterScale={isMobile ? 0.22 : 0.32}
     >
       <Scene />
-      <div className={`app${railCollapsed ? ' is-rail-collapsed' : ''}`}>
+      <div
+        className={`app${railCollapsed ? ' is-rail-collapsed' : ''}${notebookCollapsed ? ' is-notebook-collapsed' : ''}`}
+      >
         <Rail view={view} connection={connection} />
         <TopBar
           project={project}
@@ -408,11 +426,13 @@ export default function App() {
           onOpenTheme={() => setThemePanelOpen(true)}
           railCollapsed={railCollapsed}
           onToggleRail={() => setRailCollapsed((current) => !current)}
+          notebookCollapsed={notebookCollapsed}
+          onToggleNotebook={() => setNotebookCollapsed((current) => !current)}
         />
         <main className="stage-wrap">
           <GlassSurface
             className="stage-panel"
-            cornerRadius={34}
+            cornerRadius={24}
             optics={panelOptics}
             elasticity={0.06}
             highlightIntensity={0.8}
@@ -497,6 +517,15 @@ export default function App() {
             </div>
           </GlassSurface>
         </main>
+        {!notebookCollapsed ? (
+          <NotebookPanel
+            notebook={notebook}
+            status={notebookStatus}
+            error={notebookError}
+            onChange={setNotebook}
+            onCollapse={() => setNotebookCollapsed(true)}
+          />
+        ) : null}
         <MobileNav view={view} />
       </div>
       <CommandPalette

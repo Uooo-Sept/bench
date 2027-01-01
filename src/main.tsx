@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/montserrat'
 import '@fontsource-variable/jetbrains-mono'
+import '@fontsource-variable/newsreader'
 import 'nico-glass-kit/style.css'
 import './styles.css'
 import App from './App'

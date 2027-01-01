@@ -27,6 +27,12 @@ export const topbarOptics: Partial<GlassOptics> = {
   tintStrength: 0.34,
 }
 
+export const notebookOptics: Partial<GlassOptics> = {
+  ...base,
+  blur: 28,
+  tintStrength: 0.38,
+}
+
 export const overlayOptics: Partial<GlassOptics> = {
   ...base,
   blur: 36,
